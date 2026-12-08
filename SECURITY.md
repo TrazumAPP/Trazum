@@ -4,6 +4,7 @@
 
 Report privately through **GitHub Security Advisories**:
 [Report a vulnerability](https://github.com/TrazumAPP/Trazum/security/advisories/new).
+If you cannot use GitHub, email davidmunozrey@protonmail.com instead; that address is private too.
 
 Please do not open a public issue for something exploitable. There is no bounty
 programme; there is an acknowledgement in the release notes unless you would

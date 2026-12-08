@@ -15,7 +15,8 @@
 FROM node:26-alpine@sha256:6bd9ab43c0ec0190ca7b2d193906cb8b7edf6e7f4afa43ddeccd6452710bffb5
 
 # git: a few repository tests read history, and say so when there is none.
-RUN apk add --no-cache git
+# bash: the status line and the filter pipeline the CLI installs are bash scripts.
+RUN apk add --no-cache bash git
 
 WORKDIR /src
 COPY . .

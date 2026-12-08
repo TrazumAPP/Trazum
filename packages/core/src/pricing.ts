@@ -2000,6 +2000,8 @@ export const MODELS: ModelPricing[] = [
     id: 'gemini-4-argon',
     provider: 'google',
     displayName: 'Gemini 4 Argon',
+    /* Deprecated on the page read 2026-12-08; it routes to Carbon from 2026-12-15. */
+    recommendable: false,
     inputPerMTok: 4,
     outputPerMTok: 20,
     history: [
@@ -2011,7 +2013,10 @@ export const MODELS: ModelPricing[] = [
     caching: 'automatic',
     multipliers: { cacheRead: 0.05, cacheWrite5m: 1, cacheWrite1h: 1, batch: 0.5 },
     capability: 'frontier',
-    notes: GEMINI_4_NOTE,
+    notes:
+      GEMINI_4_NOTE
+      + ' Deprecated: from 2026-12-15 Google routes `gemini-4-argon` to Gemini 4 Carbon at Carbon\'s rates,'
+      + ' which are the same as these.',
   },
   {
     id: 'gemini-4-hydrogen',

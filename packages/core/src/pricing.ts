@@ -1964,10 +1964,13 @@ export const MODELS: ModelPricing[] = [
    * implicit caching from 4,096 tokens, and "implicit caching only (explicit
    * caching is not supported)", so there is no storage price to name.
    *
-   * The introductory window was fourteen days from its end when these rows
-   * were written, inside the 45 days `pricing-review.test.js` asks about, so
-   * each records the day the page was read. On 2026-12-01 that test fails
-   * until $2/$10 is moved into `history` and the promotion removed.
+   * The introductory window ended on 2026-11-30, and $2/$10 is in `history`
+   * up to 2026-12-01. aistudio.google.com/docs/pricing, read again
+   * 2026-12-08 for these two rows only, prints Carbon and Argon at $4.00 in,
+   * $20.00 out, cache $0.20, batch $2.00/$10.00/$0.10, with no introductory
+   * price and no date. The same read marks Argon deprecated: from
+   * 2026-12-15 requests to it "automatically route to Gemini 4 Carbon
+   * (`gemini-4-carbon`) at Gemini 4 Carbon rates", which are these figures.
    *
    * Not here, and on the page: the Flex tier (the batch figures) and the
    * Priority tier (1.8 times standard, $3.60/$18.00 then $7.20/$36.00 on
@@ -1982,7 +1985,10 @@ export const MODELS: ModelPricing[] = [
     displayName: 'Gemini 4 Carbon',
     inputPerMTok: 4,
     outputPerMTok: 20,
-    promo: { inputPerMTok: 2, outputPerMTok: 10, until: '2026-11-30', confirmedOn: '2026-11-16' },
+    history: [
+      /* The introductory price, through 2026-11-30. Cache and batch kept the row's ratios. */
+      { until: '2026-12-01T00:00:00Z', inputPerMTok: 2, outputPerMTok: 10 },
+    ],
     contextWindow: 1_048_576,
     cacheMinTokens: 4096,
     caching: 'automatic',
@@ -1996,7 +2002,10 @@ export const MODELS: ModelPricing[] = [
     displayName: 'Gemini 4 Argon',
     inputPerMTok: 4,
     outputPerMTok: 20,
-    promo: { inputPerMTok: 2, outputPerMTok: 10, until: '2026-11-30', confirmedOn: '2026-11-16' },
+    history: [
+      /* The introductory price, through 2026-11-30. Cache and batch kept the row's ratios. */
+      { until: '2026-12-01T00:00:00Z', inputPerMTok: 2, outputPerMTok: 10 },
+    ],
     contextWindow: 1_048_576,
     cacheMinTokens: 4096,
     caching: 'automatic',

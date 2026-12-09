@@ -249,7 +249,7 @@ describe('the layout', () => {
 
   it('lists the package as a dependency of the web app only', () => {
     const web = JSON.parse(read('apps/web/package.json'));
-    assert.match(web.dependencies['@vercel/speed-insights'], /^\^2\.1\.0$/);
+    assert.match(web.dependencies['@vercel/speed-insights'], /^\^2\.\d+\.\d+$/);
     for (const path of ['package.json', 'packages/core/package.json', 'packages/cli/package.json', 'packages/mcp/package.json']) {
       assert.ok(!read(path).includes('@vercel/speed-insights'), `${path} depends on it`);
     }

@@ -60,3 +60,9 @@ updates:
       interval: weekly
       day: monday
     labels: ['dependencies']
+  - package-ecosystem: docker
+    directory: /.oss-scanner
+    schedule:
+      interval: weekly
+      day: monday
+    labels: ['dependencies']

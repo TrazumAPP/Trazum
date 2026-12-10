@@ -1,9 +1,0 @@
-# Used instead of the root .dockerignore when .oss-scanner/Dockerfile is built.
-# The tests stay in; what npm ci and the build write is left out.
-node_modules
-**/node_modules
-**/dist
-.next
-**/.next
-.env*
-!.env.example

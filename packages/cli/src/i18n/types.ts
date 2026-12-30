@@ -945,6 +945,10 @@ export interface CliMessages {
     statementNext(): string;
     statementNextReceipt(): string;
     notFound(path: string): string;
+    /** An agent's own folder, found with no path given, with no session in it: said and passed over. */
+    emptyFolder(path: string): string;
+    /** Every agent folder found was empty: what to do for a first bill. */
+    noSessionsYet(): string;
     noFiles(path: string): string;
     /** One line per file: its shape, what it became, what was left out. */
     file(path: string, shape: string, records: number | null, leftOut: number, command: string | null): string;

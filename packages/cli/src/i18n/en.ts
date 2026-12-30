@@ -2491,6 +2491,9 @@ ${bold('EXAMPLES')}
       'The receipt as data: --receipt, or -o receipt.json. The document for whoever pays: --pdf-out bill.pdf.',
     statementNextReceipt: () => 'The receipt as data: --receipt, or -o receipt.json.',
     notFound: (path) => `${path}: not found`,
+    emptyFolder: (path) => `${path}: no sessions in it, so nothing is read from there.`,
+    noSessionsYet: () =>
+      'No coding agent on this machine has recorded a session yet, so there is nothing to bill. Run trazum bill again after using Claude Code, Codex or Gemini CLI, or bill a usage export: trazum bill usage.jsonl. To see a bill now, on sample data: https://trazum.vercel.app/app?tab=playground',
     noFiles: (path) => `${path}: no .json, .jsonl, .ndjson or .log files under it, plain or gzipped.`,
     file: (path, shape, records, leftOut, command) =>
       `${path}: ${shape}${records === null ? ', read as it is' : `, ${records} record(s)`}${leftOut > 0 ? `, ${leftOut} row(s) left out${command === null ? '.' : `. Run trazum ${command} on it for the reasons.`}` : '.'}`,

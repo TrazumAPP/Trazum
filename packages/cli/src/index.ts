@@ -3932,7 +3932,8 @@ async function gatherUsageLines(args: Args, t: CliMessages): Promise<GatheredUsa
     instead, and the ones found are named, so nothing is read silently.
   */
   let targets = args.positional;
-  if (targets.length === 0) {
+  const defaulted = targets.length === 0;
+  if (defaulted) {
     /*
       Every coding agent whose sessions this reads, not only Claude Code:
       somebody who runs Codex or Gemini CLI as well wants one bill, and asking
@@ -3975,12 +3976,19 @@ async function gatherUsageLines(args: Args, t: CliMessages): Promise<GatheredUsa
         .filter((entry) => entry.isFile() && isUsageLogName(entry.name))
         .map((entry) => join(entry.parentPath, entry.name))
         .sort();
-      if (found.length === 0) throw new Error(t.bill.noFiles(target));
+      if (found.length === 0) {
+        /* A folder the person named and that holds nothing is a mistake to stop at. One this
+           command chose is an agent installed and not used yet: the others are still a bill. */
+        if (!defaulted) throw new Error(t.bill.noFiles(target));
+        console.error(t.bill.emptyFolder(target));
+        continue;
+      }
       for (const file of found) add(file, true);
     } else {
       add(target, false);
     }
   }
+  if (files.length === 0) throw new Error(t.bill.noSessionsYet());
 
   const label = stringFlag(args, 'label');
   const withLabel = label === undefined ? {} : { label };

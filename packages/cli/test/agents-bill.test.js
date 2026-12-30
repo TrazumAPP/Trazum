@@ -178,6 +178,32 @@ describe('bill with no path reads every agent it finds', () => {
     rmSync(dir, { recursive: true, force: true });
   });
 
+  it('an agent installed and never used does not stop the bill of the others', () => {
+    const dir = home();
+    rmSync(join(dir, '.claude', 'projects'), { recursive: true, force: true });
+    mkdirSync(join(dir, '.claude', 'projects'), { recursive: true });
+    const result = run(['bill', '--receipt'], { HOME: dir });
+    assert.equal(result.status, 0, result.stderr);
+    assert.match(flat(result.stderr), /\.claude\/projects: no sessions in it, so nothing is read from there\./);
+    const models = JSON.parse(result.stdout).lines.map((line) => line.model);
+    assert.ok(models.includes('gpt-5-mini'), `the Codex session is not in the bill: ${models}`);
+    // The same empty folder, named by the person, is still refused.
+    const named = run(['bill', join(dir, '.claude', 'projects')], { HOME: dir });
+    assert.equal(named.status, 1);
+    assert.match(named.stderr, /no \.json, \.jsonl, \.ndjson or \.log files under it/);
+    rmSync(dir, { recursive: true, force: true });
+  });
+
+  it('with every agent folder empty, says what gives a first bill', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'trazum-agents-empty-'));
+    for (const folder of [['.claude', 'projects'], ['.codex', 'sessions']]) mkdirSync(join(dir, ...folder), { recursive: true });
+    const result = run(['bill'], { HOME: dir });
+    assert.equal(result.status, 1);
+    assert.equal(result.stdout, '');
+    assert.match(flat(result.stderr), /has recorded a session yet, so there is nothing to bill\. .*trazum bill usage\.jsonl.*tab=playground/);
+    rmSync(dir, { recursive: true, force: true });
+  });
+
   it('a bill of one agent prints no By agent table', () => {
     const result = run(['bill', CLAUDE_EXAMPLE, '--table']);
     assert.equal(result.status, 0, result.stderr);

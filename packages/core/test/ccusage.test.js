@@ -121,7 +121,7 @@ describe('the hand-worked figure rests on the catalogue as it stands', () => {
     const haiku45 = row('claude-haiku-4-5-20251001');
     assert.deepEqual([haiku45.id, haiku45.inputPerMTok, haiku45.outputPerMTok], ['claude-haiku-4-5', 1, 5]);
     assert.equal(row('claude-3-7-sonnet-20250219'), undefined);
-    assert.equal(PROVIDER_REVIEWED.anthropic, '2026-11-16');
+    assert.equal(PROVIDER_REVIEWED.anthropic, '2026-12-30');
   });
 });
 
@@ -193,7 +193,7 @@ describe('the fixture prices to the figure worked out by hand', () => {
     const by = Object.fromEntries(rows.map((row) => [row.name, row]));
     for (const [name, usd] of Object.entries(HAND.byName)) near(by[name].trazumUsd, usd, name);
     near(by['claude-haiku-5-5'].trazumFloorUsd, HAND.haikuFloor, 'Haiku 5.5 at the cheaper rate');
-    for (const row of rows) if (row.trazumUsd !== null) assert.equal(row.reviewedOn, '2026-11-16', row.name);
+    for (const row of rows) if (row.trazumUsd !== null) assert.equal(row.reviewedOn, '2026-12-30', row.name);
     // ccusage's figures as it printed them, on their own side.
     near(by['claude-sonnet-4-20250514'].ccusageUsd, 0.9149999999999999, 'ccusage on Sonnet 4');
     near(by['claude-haiku-5-5'].ccusageUsd, 0.012750000000000001, 'ccusage on Haiku 5.5');

@@ -81,7 +81,7 @@ Trazum says so instead of reporting a hit rate of zero.
 **Keep `speed`, `inference_geo` and `service_tier` inside `usage`.** The
 response names all three, and each changes the bill. `"service_tier": "batch"`
 is the Batch API, billed at half the standard price; `"standard"` and
-`"priority"` are priced at the standard rate. `"speed": "fast"` is fast mode, which bills Opus 5.5
+`"priority"` are priced at the standard rate. `"speed": "fast"` is fast mode, which bills Opus 5.6 and 5.5
 at $8/$40 against $4/$20 and Opus 5 and Opus 4.8 at $10/$50 against $5/$25.
 `"inference_geo": "us"` is US-only inference, which bills every token category
 at 1.1x on Claude 4.6 and later; `"global"` and `"not_available"` are the

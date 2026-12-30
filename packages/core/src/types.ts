@@ -261,6 +261,12 @@ export interface PricePeriod {
   tiers?: PricingTier[];
   /** The cache and batch ratios during the period; absent means the row's own. */
   multipliers?: CostMultipliers;
+  /**
+   * The service tiers' tables during the period. Absent means none is
+   * recorded, and a call that names a tier is priced at the period's standard
+   * rate: today's tables are not a source for what a tier cost then.
+   */
+  serviceTiers?: Partial<Record<ServiceTier, ServiceTierRates>>;
 }
 
 export interface ModelPricing {

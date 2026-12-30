@@ -109,9 +109,9 @@ function readBack(doc) {
       if (holder === undefined) entry.history.push((holder = { until: row.until }));
     }
     if (row.serviceTier !== undefined) {
-      entry.serviceTiers ??= {};
-      entry.serviceTiers[row.serviceTier] ??= {};
-      holder = entry.serviceTiers[row.serviceTier];
+      // The model's own sheet, or the one a past period was billed on.
+      holder.serviceTiers ??= {};
+      holder = holder.serviceTiers[row.serviceTier] ??= {};
     }
     if (row.promo !== undefined) {
       entry.promo ??= clone(row.promo);
@@ -145,13 +145,16 @@ describe('the document is the catalogue, serialised', () => {
 
   it('has a row for every price-bearing field the catalogue holds, and the ratios it states and no others', () => {
     // Worked out from the catalogue directly, not from the rows: a model's two
-    // prices, two per band, two per period and per service tier and each of
-    // their bands, two for a promotion, one per ratio, geography and fee.
+    // prices, two per band, two per period and per service tier (a period's
+    // own included) and each of their bands, two for a promotion, one per ratio, geography and fee.
     let expected = 0;
     const bands = (holder) => 2 + 2 * (holder.tiers?.length ?? 0);
     for (const entry of catalogue.models) {
       expected += bands(entry) + Object.keys(entry.multipliers ?? {}).length + (entry.promo ? 2 : 0);
-      for (const period of entry.history ?? []) expected += bands(period) + Object.keys(period.multipliers ?? {}).length;
+      for (const period of entry.history ?? []) {
+        expected += bands(period) + Object.keys(period.multipliers ?? {}).length;
+        for (const sheet of Object.values(period.serviceTiers ?? {})) expected += bands(sheet);
+      }
       for (const sheet of Object.values(entry.serviceTiers ?? {})) expected += bands(sheet);
       expected += Object.keys(entry.inferenceGeoMultipliers ?? {}).length + (entry.webSearchPerThousandUsd === undefined ? 0 : 1);
     }

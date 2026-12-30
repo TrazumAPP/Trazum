@@ -243,6 +243,13 @@ function rowsOf(model, { reviewed, sources }) {
       push(rate, value, qualifiers);
     }
   };
+  const serviceTiers = (sheets, qualifiers, holder) => {
+    for (const [tier, sheet] of Object.entries(sheets ?? {})) {
+      const label = `${holder} service tier ${tier}`;
+      onlyKnown(sheet, ['inputPerMTok', 'outputPerMTok', 'tiers'], label);
+      rates(sheet, { ...qualifiers, serviceTier: tier }, label);
+    }
+  };
 
   rates(model, {}, where);
   ratios(model.multipliers, {}, where);
@@ -254,15 +261,12 @@ function rowsOf(model, { reviewed, sources }) {
   }
   for (const period of model.history ?? []) {
     const label = `${where} period until ${period.until}`;
-    onlyKnown(period, ['until', 'inputPerMTok', 'outputPerMTok', 'tiers', 'multipliers'], label);
+    onlyKnown(period, ['until', 'inputPerMTok', 'outputPerMTok', 'tiers', 'multipliers', 'serviceTiers'], label);
     rates(period, { until: period.until }, label);
     ratios(period.multipliers, { until: period.until }, label);
+    serviceTiers(period.serviceTiers, { until: period.until }, label);
   }
-  for (const [tier, sheet] of Object.entries(model.serviceTiers ?? {})) {
-    const label = `${where} service tier ${tier}`;
-    onlyKnown(sheet, ['inputPerMTok', 'outputPerMTok', 'tiers'], label);
-    rates(sheet, { serviceTier: tier }, label);
-  }
+  serviceTiers(model.serviceTiers, {}, where);
   for (const [geo, value] of Object.entries(model.inferenceGeoMultipliers ?? {})) push('inference-geo', value, { geo });
   if (model.webSearchPerThousandUsd !== undefined) push('web-search', model.webSearchPerThousandUsd);
   return rows;

@@ -162,7 +162,7 @@ describe('plan', () => {
     assert.doesNotMatch(out, /Route and batch|Batch agent/);
     assert.doesNotMatch(out, /can wait for a batch window/);
     // Nothing is combined, so the route line does not say it is.
-    assert.match(out, /to Claude Sonnet 5\.5 \? assumes/);
+    assert.match(out, /to Claude Sonnet 5\.6 \? assumes/);
     assert.doesNotMatch(out, /combined with batching/);
     // What was left out, with its money: three calls of $2.00 input.
     assert.match(out, /No batch saving is projected on \$6\.00 of input and output/);
@@ -192,12 +192,12 @@ describe('plan', () => {
     run([log, '--markdown-out', md, '-o', '/dev/null']);
     const body = await readFile(md, 'utf8');
     assert.match(body, /^### Route agent/m);
-    assert.match(body, /^- to Claude Sonnet 5\.5$/m);
+    assert.match(body, /^- to Claude Sonnet 5\.6$/m);
     assert.match(body, /^_No batch saving is projected on \$6\.00 of input and output/m);
 
     const es = flat(run([log, '--locale', 'es']));
     assert.match(es, /No se proyecta ahorro por batch sobre \$6\.00 de entrada y salida/);
-    assert.match(es, /a Claude Sonnet 5\.5 \? supone/);
+    assert.match(es, /a Claude Sonnet 5\.6 \? supone/);
   });
 
   it('refuses a missing target and a log that priced nothing, naming the fix', async () => {

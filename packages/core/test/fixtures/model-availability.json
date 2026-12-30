@@ -65,6 +65,46 @@
       "because": "no probe is written for xai"
     },
     {
+      "id": "claude-opus-5-6",
+      "because": "added to the catalogue on 2026-12-30 from the provider page, after this record was written; no key was available to ask"
+    },
+    {
+      "id": "claude-sonnet-5-6",
+      "because": "added to the catalogue on 2026-12-30 from the provider page, after this record was written; no key was available to ask"
+    },
+    {
+      "id": "gpt-6.3-astra",
+      "because": "added to the catalogue on 2026-12-30 from the provider page, after this record was written; no key was available to ask"
+    },
+    {
+      "id": "gpt-6.2-astra",
+      "because": "added to the catalogue on 2026-12-30 from the provider page, after this record was written; no key was available to ask"
+    },
+    {
+      "id": "gpt-6.2-sol",
+      "because": "added to the catalogue on 2026-12-30 from the provider page, after this record was written; no key was available to ask"
+    },
+    {
+      "id": "gemini-4-neon",
+      "because": "added to the catalogue on 2026-12-30 from the provider page, after this record was written; no key was available to ask"
+    },
+    {
+      "id": "gemini-helium",
+      "because": "added to the catalogue on 2026-12-30 from the provider page, after this record was written; no key was available to ask"
+    },
+    {
+      "id": "mistral-large-4",
+      "because": "added to the catalogue on 2026-12-30 from the provider page, after this record was written; no key was available to ask"
+    },
+    {
+      "id": "mistral-5-flash",
+      "because": "added to the catalogue on 2026-12-30 from the provider page, after this record was written; no key was available to ask"
+    },
+    {
+      "id": "mistral-5-nano",
+      "because": "added to the catalogue on 2026-12-30 from the provider page, after this record was written; no key was available to ask"
+    },
+    {
       "id": "claude-fable-5-1",
       "because": "added to the catalogue on 2026-10-10 from the provider page, after this record was written; no key was available to ask"
     },

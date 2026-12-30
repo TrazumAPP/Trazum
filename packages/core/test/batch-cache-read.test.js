@@ -37,6 +37,9 @@ const PAGE = [
   // id, standard cache, batch input, batch cache
   ['gemini-4-carbon', 0.1, 1, 0.05],
   ['gemini-4-argon', 0.1, 1, 0.05],
+  // Read 2026-12-30, on the same page.
+  ['gemini-4-neon', 0.15, 1.5, 0.075],
+  ['gemini-helium', 0.075, 0.75, 0.0375],
   ['gemini-4-hydrogen', 0.075, 0.75, 0.0375],
   ['gemini-3.8-flash', 0.075, 0.375, 0.0375],
   ['gemini-3.6-flash', 0.075, 0.375, 0.0375],
@@ -57,7 +60,7 @@ const bill = (records, on = NOVEMBER) =>
   profileUsage(records.map((r) => JSON.stringify(r)).join('\n'), { catalogue: BUNDLED_CATALOGUE, on });
 
 describe('a batch call\'s cache reads on Google', () => {
-  it('cost what each row\'s Batch tab prints, for all nine rows', () => {
+  it('cost what each row\'s Batch tab prints, for every row', () => {
     const google = BUNDLED_CATALOGUE.models.filter((model) => model.provider === 'google').map((model) => model.id);
     assert.deepEqual([...google].sort(), PAGE.map(([id]) => id).sort(), 'a Google row has no figures from the page here');
     for (const [id, standardCache, batchInput, batchCache] of PAGE) {

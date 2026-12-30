@@ -160,17 +160,31 @@ describe('GPT-5.6 Cyber, found by the price-drift check', () => {
   });
 });
 
-describe('GPT-5.6 Sol, as its page describes it on 2026-11-05', () => {
+describe('GPT-5.6 Sol, as its page described it on 2026-11-05 and 2026-12-29', () => {
   it('answers to the gpt-5.6 alias the page says routes to it', () => {
     assert.equal(BUNDLED_CATALOGUE.byId.get('gpt-5.6')?.id, 'gpt-5.6-sol');
   });
 
-  it('carries the promotional price the page charges, and says it is promotional', () => {
-    const model = BUNDLED_CATALOGUE.byId.get('gpt-5.6-sol');
-    const rates = effectivePricing(model, ON, { inputTokens: 1000 });
-    assert.deepEqual([rates.inputPerMTok, rates.outputPerMTok], [4, 20]);
-    // No post-promotion figure is published, so none is derived from the percentages.
-    assert.equal(model.promo, undefined);
-    assert.match(model.notes, /promotional until 2026-11-30/);
-  });
+  /*
+   * pricing.md, read 2026-11-05 (the promotion) and 2026-12-29 (after it):
+   * standard, Flex and Fast, short and over 272K. A call is priced by the table
+   * in force when it was made, on every tier.
+   */
+  const BEFORE = { standard: [[4, 20], [8, 30]], flex: [[2, 10], [4, 15]], fast: [[8, 40], [16, 60]] };
+  const AFTER = { standard: [[5, 30], [10, 45]], flex: [[2.5, 15], [5, 22.5]], fast: [[10, 60], [20, 90]] };
+  for (const [when, instant, table] of [
+    ['the last instant of the promotion', '2026-11-30T23:59:59.999Z', BEFORE],
+    ['the first instant after it', '2026-12-01T00:00:00Z', AFTER],
+  ]) {
+    it(`bills ${when} at that day's price, on every service tier and both bands`, () => {
+      const model = BUNDLED_CATALOGUE.byId.get('gpt-5.6-sol');
+      for (const [tier, bands] of Object.entries(table)) {
+        for (const [index, inputTokens] of [272_000, 272_001].entries()) {
+          const size = { inputTokens, ...(tier === 'standard' ? {} : { serviceTier: tier }) };
+          const rates = effectivePricing(model, new Date(instant), size);
+          assert.deepEqual([rates.inputPerMTok, rates.outputPerMTok], bands[index], `${tier}, ${inputTokens} tokens`);
+        }
+      }
+    });
+  }
 });

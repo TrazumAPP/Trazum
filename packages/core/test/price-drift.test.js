@@ -280,6 +280,9 @@ describe('Anthropic', () => {
   it('reads the web search fee, and finds every Claude row carries it', () => {
     assert.equal(readAnthropic(anthropicPage()).webSearch, 10);
     assert.equal(readWebSearch('Web search is available on the Claude API for **$10 USD per 1,000 searches**.'), 10);
+    // The two sentences the page reads since it was reworded, as read 2026-12-30.
+    assert.equal(readWebSearch('On the Claude API, web search costs **$10 USD per 1,000 searches**, plus standard token costs.'), 10);
+    assert.equal(readWebSearch('Web search triggered inside a session incurs the standard $10 USD per 1,000 searches.'), 10);
     assert.deepEqual(kinds(anthropicFindings(anthropicPage()), 'drift'), []);
   });
 
@@ -293,7 +296,7 @@ describe('Anthropic', () => {
   it('says it read nothing when the web search sentence is gone or contradicts itself', () => {
     const gone = kinds(anthropicFindings(anthropicPage({ withWebSearch: false })), 'unread');
     assert.deepEqual(gone.map((finding) => finding.detail), [
-      'the web search price ("Web search is available on the Claude API for $N USD per 1,000 searches") is not on the page',
+      'the web search price ("$N USD per 1,000 searches") is not on the page',
     ]);
     const twice = anthropicPage() + '\nWeb search is available on the Claude API for $15 USD per 1,000 searches.\n';
     assert.match(kinds(anthropicFindings(twice), 'unread')[0].detail, /web search price more than one way: \$10, \$15 per 1,000/);

@@ -245,17 +245,20 @@ export function readAnthropic(markdown) {
 
 /**
  * The web search fee, in dollars per 1,000 searches. The page states it in
- * prose ("Web search is available on the Claude API for **$10 USD per 1,000
- * searches**"), under the tool's own heading and again for Managed Agents, so
- * every statement is read and they have to agree.
+ * prose, and has reworded it: "Web search is available on the Claude API for
+ * **$10 USD per 1,000 searches**" until some day before 2026-12-30, when it read
+ * "On the Claude API, web search costs **$10 USD per 1,000 searches**", with
+ * "incurs the standard $10 USD per 1,000 searches" for Managed Agents. So the
+ * figure is found by its unit, which is the part the wording keeps, and every
+ * statement is read and they have to agree.
  */
 export function readWebSearch(markdown) {
   const text = markdown.replace(/\s+/g, ' ').replace(/\*\*/g, '');
   const stated = [
-    ...text.matchAll(/Web search is available on the Claude API for \$(\d+(?:\.\d+)?) USD per 1,000 searches/gi),
+    ...text.matchAll(/\$(\d+(?:\.\d+)?) USD per 1,000 searches/gi),
   ].map(([, fee]) => Number(fee));
   if (stated.length === 0) {
-    return 'the web search price ("Web search is available on the Claude API for $N USD per 1,000 searches") is not on the page';
+    return 'the web search price ("$N USD per 1,000 searches") is not on the page';
   }
   if (stated.some((fee) => fee !== stated[0])) {
     return `the page states the web search price more than one way: ${stated.map((fee) => `$${fee}`).join(', ')} per 1,000`;

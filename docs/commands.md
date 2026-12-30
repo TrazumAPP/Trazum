@@ -5368,7 +5368,7 @@ own base: the fallback for an undecided condition is the dearest candidate, so a
 tier below the base would turn the ceiling into a floor.
 
 **Speed is the one condition that is never a ceiling.** Anthropic's fast mode
-(`speed: "fast"` on the request) bills Opus 5.5 at $8/$40 and Opus 5 and Opus
+(`speed: "fast"` on the request) bills Opus 5.6 and 5.5 at $8/$40 and Opus 5 and Opus
 4.8 at $10/$50, with the caching multipliers on top, and every response records
 which speed ran in `usage.speed`. A tier `{ kind: 'speed', speed: 'fast' }`
 applies when a call's `usage.speed` is `"fast"`, read from a Claude Code

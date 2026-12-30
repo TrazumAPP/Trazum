@@ -155,8 +155,9 @@ const HOSTS = {
   'https://aistudio.google.com': 'documentation link',
   'https://platform.kimi.ai': 'documentation link',
   'https://api-docs.deepseek.com': 'documentation link',
-  'https://docs.x.ai': 'documentation link',
+  'https://docs.grok.com': 'documentation link',
   'https://mistral.ai': 'documentation link',
+  'https://docs.mistral.ai': 'documentation link',
   // Named by `scripts/llms-txt.mjs`: the format its comment cites, and the
   // origin it writes into `llms.txt` as the address of each document's page.
   // Text written for a reader, never a request this repository makes.

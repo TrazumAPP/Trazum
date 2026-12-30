@@ -54,8 +54,17 @@ export const PROVIDER_REVIEWED: Readonly<Record<string, string>> = Object.freeze
    * existing price matched. New: Claude Fable 5.2 and Claude Mythos 5.2,
    * released 2026-11-09 at $8/$40 with fast mode at $16/$80, both unpriced
    * for a week. Fable 5.1's page now opens "Legacy"; its prices are the same.
+   *
+   * Re-read 2026-12-30 (pricing, the models overview, deprecations,
+   * prompt-caching, fast-mode, context-windows and the Opus 5.6 and Sonnet 5.6
+   * model pages), after `scripts/price-drift.mjs` named both as missing. Every
+   * existing price matched. New: Claude Opus 5.6 and Claude Sonnet 5.6,
+   * released 2026-12-21 at the prices of Opus 5.5 and Sonnet 5.5 and unpriced
+   * here for nine days. Claude Opus 4.5 was deprecated on 2026-11-23 and
+   * retires on 2027-01-22, so it is no longer recommended; Sonnet 4.5 retired
+   * on 2026-11-30. The fast-mode table no longer lists Opus 4.8.
    */
-  anthropic: '2026-11-16',
+  anthropic: '2026-12-30',
   /*
    * developers.openai.com/api/docs/pricing, read 2026-08-31.
    *
@@ -97,8 +106,21 @@ export const PROVIDER_REVIEWED: Readonly<Record<string, string>> = Object.freeze
    * no published cache-write price over 272K input tokens. The long-context
    * cache writes the page prints for every other model were compared for the
    * first time, and each is the long input rate times the row's multiplier.
+   *
+   * Re-read 2026-12-29: pricing.md (its Standard, Batch, Flex, Fast and
+   * Ultrafast tables), prompt-caching.md and the model pages of the rows below
+   * that changed. Read through a stored copy of each page, because the hosts
+   * are not reachable from where this was done; the date is the pricing page's.
+   * Each figure the Standard table prints was compared with its row by script.
+   * GPT-5.6 Sol's promotional $4/$20 ended and the page charges $5/$30, so
+   * every call since 2026-12-01 had been priced 20% low on input and a third
+   * low on output. New: GPT-6.3 Astra, GPT-6.2 Astra and GPT-6.2 Sol, all three
+   * unpriced here until now. Every other row the Standard table prints matched. GPT-5 and
+   * its mini, nano, pro and codex siblings, GPT-5.2 and 5.1 Codex, o3, o3-pro
+   * and codex-mini are no longer in it and keep the price they were last read
+   * at. Its healthcare, law, cyber and rosalind rows stay unpriced.
    */
-  openai: '2026-11-16',
+  openai: '2026-12-29',
   /*
    * ai.google.dev/gemini-api/docs/pricing, docs/caching and the model pages,
    * read 2026-10-10. Every price matched; what changed is how caching starts
@@ -133,8 +155,16 @@ export const PROVIDER_REVIEWED: Readonly<Record<string, string>> = Object.freeze
    * cache price over the batch input, where a standard call reads at 0.1.
    * For the two 2.5 models it ends on 2026-12-01, when they are billed at
    * the rates of 3.8 Flash and 3.5 Flash-Lite, whose Batch tabs halve it.
+   *
+   * Re-read 2026-12-30 at aistudio.google.com/docs/pricing, with docs/caching
+   * and the model pages of the two new rows, from a stored copy of each. Every
+   * price of 4 Carbon, 4 Hydrogen, 3.8 and 3.6 Flash, 3.5 Flash-Lite and 3.1 Pro
+   * Preview matched, and 3.6 and 3.8 Flash still rise on 2027-01-01. New: Gemini 4
+   * Neon and Gemini Helium. Announced and not yet in force: from 2027-01-12 a
+   * cache write on a Gemini 4 model bills at 1.25x input, where it costs what
+   * input costs today. The two retired 2.5 models are no longer on the page.
    */
-  google: '2026-11-16',
+  google: '2026-12-30',
   /*
    * platform.kimi.ai/docs/pricing/chat, models and pricing/batch, read
    * 2026-10-11 in their Markdown form; the HTML renders its tables in the
@@ -162,8 +192,12 @@ export const PROVIDER_REVIEWED: Readonly<Record<string, string>> = Object.freeze
    * 06:00-10:00 UTC, Monday to Friday, Chinese public holidays off-peak in
    * full) and the cache-hit prices matched. The Flash version behind
    * `deepseek-flash` is now named DeepSeek-V4.1-Flash-1017, at the same price.
+   *
+   * Re-read 2026-12-29, from a stored copy of the page: every price, the
+   * cache-hit prices and the peak window matched. The Flash version is now
+   * DeepSeek-V4.1-Flash-1214, at the same price.
    */
-  deepseek: '2026-11-05',
+  deepseek: '2026-12-29',
   /*
    * docs.x.ai/developers/models, each model's page and the 2026-05-15
    * retirement notice, read 2026-10-11 in their Markdown form. Grok 4.7, 4.6,
@@ -174,8 +208,14 @@ export const PROVIDER_REVIEWED: Readonly<Record<string, string>> = Object.freeze
    *
    * Re-read 2026-11-05 (docs.x.ai/developers/models.md): every model, price,
    * cached price, 200k threshold and context window matched. Nothing new.
+   *
+   * Re-read 2026-12-29 at docs.grok.com/developers/models.md, where
+   * docs.x.ai/developers/models now redirects, from a stored copy. Grok 4.7,
+   * 4.6, 4.5, 4.3 and the 4.20 family matched in every price, cached price,
+   * 200k rate and context window. Grok Build 0.1 is no longer on the page and
+   * keeps the price it was last read at.
    */
-  xai: '2026-11-05',
+  xai: '2026-12-29',
   /*
    * `mistral.ai/pricing`, read 2026-08-28 — by a human, because the page
    * renders its table in the browser and serves a fetch only an FAQ example
@@ -201,8 +241,18 @@ export const PROVIDER_REVIEWED: Readonly<Record<string, string>> = Object.freeze
    * mistral.ai/cloud/inference: Large 2512 at $0.50/$1.50, Medium 3.5 at
    * $1.50/$7.50 and Small 2603 at $0.15/$0.60 matched, as did the 90% cached
    * input discount. docs.mistral.ai is still not reachable from here.
+   *
+   * Re-read 2026-12-29 at mistral.ai/cloud/inference/ and mistral.ai/news/mistral-3/,
+   * and for the first time at docs.mistral.ai: docs.mistral.ai/inference/pricing.md,
+   * docs.mistral.ai/models/overview and the model cards, from a stored copy of
+   * each. Large 3, Medium 3.5 and Small 4 matched. Two things were wrong. The
+   * overview lists Large 3 and Medium 3.5 as deprecated on 2026-10-31 and
+   * retiring on 2027-04-30, and both were still recommended here, Large 3 as the
+   * cheapest large model of any provider. And `mistral-large-latest` is Large 4
+   * now, $0.70/$2.10, where this table priced it as Large 3, $0.50/$1.50. New:
+   * Mistral Large 4, Mistral 5 Flash and Mistral 5 Nano.
    */
-  mistral: '2026-11-05',
+  mistral: '2026-12-29',
 });
 
 /**
@@ -223,9 +273,10 @@ export const PRICING_LAST_REVIEWED: string = Object.values(PROVIDER_REVIEWED).re
  * published dataset (`scripts/pricing-dataset.mjs`, #784) can put a page
  * beside the date on every row without reading prose. Where the comment
  * names an address that has since moved, this holds the one read on the
- * date: Google's prices were read at aistudio.google.com on 2026-11-16, and
- * Mistral's on 2026-11-05 at its inference page and three model cards, not
- * at the `mistral.ai/pricing` that review began from in August.
+ * date: xAI's prices were read at docs.grok.com on 2026-12-29, where docs.x.ai
+ * redirects, and Mistral's the same day at its inference page and its
+ * documentation, not at the `mistral.ai/pricing` that review began from in
+ * August.
  *
  * Moves with the date: a re-read that reads another page changes both.
  * `provider-sources.test.js` fails on a provider without pages and on a page
@@ -237,12 +288,12 @@ export const PROVIDER_SOURCES: Readonly<Record<string, readonly string[]>> = Obj
   google: Object.freeze(['https://aistudio.google.com/docs/pricing']),
   moonshot: Object.freeze(['https://platform.kimi.ai/docs/pricing/chat']),
   deepseek: Object.freeze(['https://api-docs.deepseek.com/quick_start/pricing']),
-  xai: Object.freeze(['https://docs.x.ai/developers/models']),
+  xai: Object.freeze(['https://docs.grok.com/developers/models.md']),
   mistral: Object.freeze([
     'https://mistral.ai/cloud/inference/',
     'https://mistral.ai/news/mistral-3/',
-    'https://mistral.ai/news/mistral-small-4/',
-    'https://mistral.ai/news/vibe-remote-agents-mistral-medium-3-5/',
+    'https://docs.mistral.ai/inference/pricing.md',
+    'https://docs.mistral.ai/models/overview',
   ]),
 });
 
@@ -252,7 +303,7 @@ export const PROVIDER_SOURCES: Readonly<Record<string, readonly string[]>> = Obj
  *
  * Still exported, and still Anthropic's numbers for every model up to Opus 5
  * and Sonnet 5, but no longer the whole story even there: Claude Fable 5.1 and
- * Mythos 5.1 read the cache at 0.025x and Opus 5.5 and Sonnet 5.5 at 0.05x, so
+ * Mythos 5.1 read the cache at 0.025x and Opus 5.5, Opus 5.6, Sonnet 5.5 and Sonnet 5.6 at 0.05x, so
  * a model overrides any of these through `multipliers`, and anything computing
  * a cost should go through `multipliersFor` rather than reading these
  * directly. Using one cache-read ratio for every model invents a saving.
@@ -393,7 +444,7 @@ const GEMINI_4_NOTE =
   'Implicit caching is automatic above 4,096 tokens and is the only kind: Google does not support explicit caching'
   + ' on Gemini 4. In a multi-turn conversation the previous request is cached only when the new one adds at least'
   + ' 2,050 tokens. Google also sells a Flex tier at half this price and a Priority tier at 1.8 times it; a call on'
-  + ' either is priced here at the standard rate.';
+  + ' either is priced here at the standard rate. From 2027-01-12 a cache write bills at 1.25x input.';
 const OPENAI_CODEX_NOTE =
   'Caching is automatic; a write costs what input costs. Responses API only, and no batch. OpenAI says the minimum for'
   + ' models before GPT-5.6 varies by request settings, so 1,024 here is the nearest published floor.';
@@ -402,6 +453,10 @@ const OPENAI_GPT5_NOTE =
   'Caching is automatic, with no cache_control to set. OpenAI says the minimum for models before GPT-5.6 varies by'
   + ' request settings, so 1,024 here is the nearest published floor. The 2025-08-07 snapshot shuts down on'
   + ' 2026-12-11; OpenAI names the gpt-5.6 models as replacements.';
+
+const MISTRAL_5_NOTE =
+  'In public preview. Cached input is published at about 12% of the input price. How caching starts and its minimum'
+  + ' are not published anywhere Trazum can read, so no caching advice is given for it.';
 
 const MISTRAL_CACHE_NOTE =
   'Cached input costs 10% of the input price (mistral.ai/cloud/inference, read 2026-10-11). How caching starts and'
@@ -581,6 +636,39 @@ export const MODELS: ModelPricing[] = [
   },
   {
     /*
+     * platform.claude.com/docs/en/about-claude/pricing and the Opus 5.6 model
+     * page (models/opus-5-6/overview), read 2026-12-30: "Latest. Released
+     * December 21, 2026", model id `claude-opus-5-6`, "Context window: 1M
+     * tokens", $4/$20. Every figure is Opus 5.5's: writes $5 and $8, 1.25x and
+     * 2x; cache hits $0.20, "priced at 0.05x the base input price"; batch
+     * $2/$10; and the prompt-caching page's 512-token minimum. The overview
+     * says to start with it for most workloads.
+     */
+    id: 'claude-opus-5-6',
+    provider: 'anthropic',
+    webSearchPerThousandUsd: ANTHROPIC_WEB_SEARCH_USD_PER_1K,
+    inferenceGeoMultipliers: US_ONLY_INFERENCE,
+    displayName: 'Claude Opus 5.6',
+    inputPerMTok: 4,
+    outputPerMTok: 20,
+    contextWindow: 1_000_000,
+    cacheMinTokens: 512,
+    multipliers: { cacheRead: 0.05, cacheWrite5m: 1.25, cacheWrite1h: 2, batch: 0.5 },
+    /*
+     * Fast mode, read 2026-12-30 from the pricing page's "Fast mode pricing"
+     * table: $8/$40. The page adds that for this model "these prices apply on
+     * Claude Models on Google Cloud (Anthropic managed)", and the fast-mode
+     * page lists it on Google Cloud only, so a first-party log does not carry
+     * the speed. Google sets its own price where Google manages the model.
+     */
+    tiers: [{ id: 'fast', when: { kind: 'speed', speed: 'fast' }, inputPerMTok: 8, outputPerMTok: 40 }],
+    capability: 'large',
+    notes: 'Cache hits cost 5% of the input price ($0.20). Fast mode (usage.speed "fast") bills $8/$40 and is offered'
+      + ' on Google Cloud only. Requires 30-day data retention, unless the organization is eligible for zero data'
+      + ' retention.',
+  },
+  {
+    /*
      * The pricing page and the Opus 5.5 model page, read 2026-10-10. Cheaper
      * than Opus 5 at both ends, $4/$20, and the overview now says to start
      * there for most workloads. Cache read $0.20 is 0.05x, half the ratio of
@@ -637,10 +725,11 @@ export const MODELS: ModelPricing[] = [
      * Fast mode in research preview, $10/$50; same sources as Opus 5.5's. It is
      * deprecated on this model and removed on 2026-11-30, after which no
      * response records it, so the tier only ever prices calls that ran fast.
+     * The fast-mode table read on 2026-12-30 no longer lists the model.
      */
     tiers: [{ id: 'fast', when: { kind: 'speed', speed: 'fast' }, inputPerMTok: 10, outputPerMTok: 50 }],
     capability: 'large',
-    notes: 'Fast mode bills $10/$50 until it is removed from this model on 2026-11-30.',
+    notes: 'Fast mode billed $10/$50 until it was removed from this model on 2026-11-30.',
   },
   {
     id: 'claude-opus-4-7',
@@ -674,18 +763,24 @@ export const MODELS: ModelPricing[] = [
      * claude-opus-4-5, 200K context, $5/$25, 4,096-token cache minimum (the
      * prompt caching page). Like Haiku 4.5, the short alias is the id and the
      * dated canonical form is declared, not derived.
+     *
+     * The deprecations page, read 2026-12-30: "Deprecated", November 23, 2026,
+     * retiring January 22, 2027, with `claude-opus-5-6` or `claude-opus-5-5` as
+     * the replacement. Still priced, and no longer recommended.
      */
     id: 'claude-opus-4-5',
     aliases: ['claude-opus-4-5-20251101'],
     provider: 'anthropic',
     webSearchPerThousandUsd: ANTHROPIC_WEB_SEARCH_USD_PER_1K,
     displayName: 'Claude Opus 4.5',
+    recommendable: false,
     inputPerMTok: 5,
     outputPerMTok: 25,
     contextWindow: 200_000,
     cacheMinTokens: 4096,
     capability: 'large',
-    notes: '200K context window and a 64K output cap.',
+    notes: 'Deprecated; retires 2027-01-22. Recommended replacement: Claude Opus 5.6 or Claude Opus 5.5.'
+      + ' 200K context window and a 64K output cap.',
   },
   {
     /*
@@ -733,6 +828,28 @@ export const MODELS: ModelPricing[] = [
     notes:
       'Retired on the Claude API on 2026-06-15; still served on Google Cloud (Google managed).'
       + ' Anthropic names Claude Opus 4.8 as the replacement.',
+  },
+  {
+    /*
+     * The pricing page and the Sonnet 5.6 model page (models/sonnet-5-6/
+     * overview), read 2026-12-30: "Latest. Released December 21, 2026", model
+     * id `claude-sonnet-5-6`, a 1M context window, $2/$10. Every figure is
+     * Sonnet 5.5's: writes $2.50 and $4, cache hits $0.10 (0.05x), batch
+     * $1/$5, and a 512-token cache minimum. The fast-mode table does not list
+     * it.
+     */
+    id: 'claude-sonnet-5-6',
+    provider: 'anthropic',
+    webSearchPerThousandUsd: ANTHROPIC_WEB_SEARCH_USD_PER_1K,
+    inferenceGeoMultipliers: US_ONLY_INFERENCE,
+    displayName: 'Claude Sonnet 5.6',
+    inputPerMTok: 2,
+    outputPerMTok: 10,
+    contextWindow: 1_000_000,
+    cacheMinTokens: 512,
+    multipliers: { cacheRead: 0.05, cacheWrite5m: 1.25, cacheWrite1h: 2, batch: 0.5 },
+    capability: 'mid',
+    notes: 'Cache hits cost 5% of the input price ($0.10), against 10% ($0.20) on Sonnet 5.',
   },
   {
     /*
@@ -801,7 +918,8 @@ export const MODELS: ModelPricing[] = [
     contextWindow: 200_000,
     cacheMinTokens: 1024,
     capability: 'mid',
-    notes: 'Deprecated; retires 2026-11-30. Recommended replacement: Claude Sonnet 5.5.',
+    notes: 'Retired on the Claude API on 2026-11-30; still served on Amazon Bedrock (bedrock-runtime).'
+      + ' Recommended replacement: Claude Sonnet 5.5.',
   },
   {
     /*
@@ -948,6 +1066,107 @@ export const MODELS: ModelPricing[] = [
   // most, 128,000 output.
   // ------------------------------------------------------------------------
   {
+    /*
+     * developers.openai.com/api/docs/pricing.md, read 2026-12-29, and the model
+     * page (models/gpt-6.3-astra.md, a copy of 2026-12-20): $8/$40, cached
+     * input $0.40, cache writes $10 for 30 minutes and $20 for 12 hours,
+     * batch half; over 272K input tokens $16/$60 and $0.80 cached.
+     * 1,050,000 context, 922,000 input, 128,000 output. The Fast table has it at
+     * $16/$80 and $32/$120; it is in neither the Flex nor the Ultrafast one.
+     */
+    id: 'gpt-6.3-astra',
+    provider: 'openai',
+    displayName: 'GPT-6.3 Astra',
+    inputPerMTok: 8,
+    outputPerMTok: 40,
+    contextWindow: 1_050_000,
+    cacheMinTokens: 1024,
+    caching: 'automatic',
+    multipliers: { cacheRead: 0.05, cacheWrite5m: 1.25, cacheWrite1h: 2.5, batch: 0.5 },
+    cacheTtl: OPENAI_CACHE_TTL,
+    tiers: [
+      {
+        id: 'over-272k',
+        when: { kind: 'input-tokens-above', tokens: 272_000 },
+        inputPerMTok: 16,
+        outputPerMTok: 60,
+      },
+    ],
+    serviceTiers: {
+      fast: { inputPerMTok: 16, outputPerMTok: 80, tiers: openAiLongBand(32, 120) },
+    },
+    capability: 'frontier',
+    notes: OPENAI_CURRENT_NOTE,
+  },
+  {
+    /*
+     * The same pages, read 2026-12-29 (its own, a copy of 2026-12-28): every
+     * figure is GPT-6.3 Astra's, and the Ultrafast table has it at $24/$120
+     * and $48/$180. That is promotional: it "ends February 28, 2027", Pacific
+     * time, and from March 1 Ultrafast is 6x the standard rate for this model
+     * and GPT-6.2 Sol. The row carries what the page charges today.
+     */
+    id: 'gpt-6.2-astra',
+    provider: 'openai',
+    displayName: 'GPT-6.2 Astra',
+    inputPerMTok: 8,
+    outputPerMTok: 40,
+    contextWindow: 1_050_000,
+    cacheMinTokens: 1024,
+    caching: 'automatic',
+    multipliers: { cacheRead: 0.05, cacheWrite5m: 1.25, cacheWrite1h: 2.5, batch: 0.5 },
+    cacheTtl: OPENAI_CACHE_TTL,
+    tiers: [
+      {
+        id: 'over-272k',
+        when: { kind: 'input-tokens-above', tokens: 272_000 },
+        inputPerMTok: 16,
+        outputPerMTok: 60,
+      },
+    ],
+    serviceTiers: {
+      fast: { inputPerMTok: 16, outputPerMTok: 80, tiers: openAiLongBand(32, 120) },
+      ultrafast: { inputPerMTok: 24, outputPerMTok: 120, tiers: openAiLongBand(48, 180) },
+    },
+    capability: 'frontier',
+    notes: 
+      OPENAI_CURRENT_NOTE
+      + ' Ultrafast is promotional through 2027-02-28 (3x the standard rate) and costs 6x from 2027-03-01.',
+  },
+  {
+    /*
+     * The same pages, read 2026-12-29: $2/$10, cached input $0.10, writes
+     * $2.50 and $5, batch half, $4/$15 over 272K. No Flex. Ultrafast $6/$30
+     * and $12/$45, promotional on the same terms as GPT-6.2 Astra's.
+     */
+    id: 'gpt-6.2-sol',
+    provider: 'openai',
+    displayName: 'GPT-6.2 Sol',
+    inputPerMTok: 2,
+    outputPerMTok: 10,
+    contextWindow: 1_050_000,
+    cacheMinTokens: 1024,
+    caching: 'automatic',
+    multipliers: { cacheRead: 0.05, cacheWrite5m: 1.25, cacheWrite1h: 2.5, batch: 0.5 },
+    cacheTtl: OPENAI_CACHE_TTL,
+    tiers: [
+      {
+        id: 'over-272k',
+        when: { kind: 'input-tokens-above', tokens: 272_000 },
+        inputPerMTok: 4,
+        outputPerMTok: 15,
+      },
+    ],
+    serviceTiers: {
+      fast: { inputPerMTok: 4, outputPerMTok: 20, tiers: openAiLongBand(8, 30) },
+      ultrafast: { inputPerMTok: 6, outputPerMTok: 30, tiers: openAiLongBand(12, 45) },
+    },
+    capability: 'large',
+    notes: 
+      OPENAI_CURRENT_NOTE
+      + ' Ultrafast is promotional through 2027-02-28 (3x the standard rate) and costs 6x from 2027-03-01.',
+  },
+  {
     id: 'gpt-6-astra',
     provider: 'openai',
     displayName: 'GPT-6 Astra',
@@ -1089,22 +1308,33 @@ export const MODELS: ModelPricing[] = [
     /*
      * Its model page, read 2026-11-05: "The `gpt-5.6` alias routes requests
      * to GPT-5.6 Sol", so a log that names the alias is this model; and
-     * "$4 per million input tokens and $20 per million output tokens, a 20%
-     * reduction in input pricing and a 33% reduction in output pricing ...
-     * promotional pricing is available until November 30, 2026". The price
-     * after the promotion is not published as a figure, and deriving one
-     * from two rounded percentages would be a price nobody quoted, so the row
-     * carries what the page charges today. When the page changes,
-     * `scripts/price-drift.mjs` reports it on the next weekly run; until a
-     * person reads the new figure, a call after 2026-11-30 may be priced low,
-     * and the note says so to anyone reading the row.
+     * "$4 per million input tokens and $20 per million output tokens ...
+     * promotional pricing is available until November 30, 2026". No price
+     * after it was published as a figure that day, so none was written.
+     *
+     * pricing.md and the model page, read 2026-12-29: $5/$30, cached input
+     * $0.50, writes $6.25 and $12.50, $10/$45 over 272K, batch half; Flex
+     * $2.50/$15 and $5/$22.50, Fast $10/$60 and $20/$90. The promotional price
+     * and its two service-tier tables are in `history`, up to 2026-12-01.
      */
     id: 'gpt-5.6-sol',
     aliases: ['gpt-5.6'],
     provider: 'openai',
     displayName: 'GPT-5.6 Sol',
-    inputPerMTok: 4,
-    outputPerMTok: 20,
+    inputPerMTok: 5,
+    outputPerMTok: 30,
+    history: [
+      {
+        until: '2026-12-01T00:00:00Z',
+        inputPerMTok: 4,
+        outputPerMTok: 20,
+        tiers: openAiLongBand(8, 30),
+        serviceTiers: {
+          flex: { inputPerMTok: 2, outputPerMTok: 10, tiers: openAiLongBand(4, 15) },
+          fast: { inputPerMTok: 8, outputPerMTok: 40, tiers: openAiLongBand(16, 60) },
+        },
+      },
+    ],
     contextWindow: 1_050_000,
     cacheMinTokens: 1024,
     caching: 'automatic',
@@ -1114,18 +1344,18 @@ export const MODELS: ModelPricing[] = [
       {
         id: 'over-272k',
         when: { kind: 'input-tokens-above', tokens: 272_000 },
-        inputPerMTok: 8,
-        outputPerMTok: 30,
+        inputPerMTok: 10,
+        outputPerMTok: 45,
       },
     ],
     serviceTiers: {
-      flex: { inputPerMTok: 2, outputPerMTok: 10, tiers: openAiLongBand(4, 15) },
-      fast: { inputPerMTok: 8, outputPerMTok: 40, tiers: openAiLongBand(16, 60) },
+      flex: { inputPerMTok: 2.5, outputPerMTok: 15, tiers: openAiLongBand(5, 22.5) },
+      fast: { inputPerMTok: 10, outputPerMTok: 60, tiers: openAiLongBand(20, 90) },
     },
     capability: 'large',
     notes:
       OPENAI_CURRENT_NOTE
-      + ' $4/$20 is promotional until 2026-11-30, and OpenAI has not published the price after it as a figure.',
+      + ' It billed a promotional $4/$20 until 2026-11-30.',
   },
   {
     id: 'gpt-5.6-terra',
@@ -1859,7 +2089,7 @@ export const MODELS: ModelPricing[] = [
     displayName: 'Gemini 3.6 Flash',
     inputPerMTok: 1.5,
     outputPerMTok: 7.5,
-    promo: { inputPerMTok: 0.75, outputPerMTok: 3.75, until: '2026-12-31', confirmedOn: '2026-11-16' },
+    promo: { inputPerMTok: 0.75, outputPerMTok: 3.75, until: '2026-12-31', confirmedOn: '2026-12-30' },
     contextWindow: 1_048_576,
     cacheMinTokens: 4096,
     caching: 'automatic',
@@ -1884,15 +2114,15 @@ export const MODELS: ModelPricing[] = [
      * cache price scales with them ($0.075, then $0.15). Read again on
      * 2026-11-16, inside the promotion's last 45 days: the same six figures
      * and the same two dates, at aistudio.google.com/docs/pricing, where the
-     * old address now redirects. From 2026-12-01 `gemini-2.5-pro` bills at
-     * these rates too.
+     * old address now redirects, and again on 2026-12-30. From 2026-12-01
+     * `gemini-2.5-pro` bills at these rates too.
      */
     id: 'gemini-3.8-flash',
     provider: 'google',
     displayName: 'Gemini 3.8 Flash',
     inputPerMTok: 1.5,
     outputPerMTok: 7.5,
-    promo: { inputPerMTok: 0.75, outputPerMTok: 3.75, until: '2026-12-31', confirmedOn: '2026-11-16' },
+    promo: { inputPerMTok: 0.75, outputPerMTok: 3.75, until: '2026-12-31', confirmedOn: '2026-12-30' },
     contextWindow: 1_048_576,
     cacheMinTokens: 4096,
     caching: 'automatic',
@@ -2019,6 +2249,26 @@ export const MODELS: ModelPricing[] = [
       + ' which are the same as these.',
   },
   {
+    /*
+     * aistudio.google.com/docs/pricing and docs/models/gemini-4-neon, read
+     * 2026-12-30: $3/$15, the cache at $0.15 (5%), batch $1.50/$7.50/$0.075.
+     * "Stable", 1,048,576 tokens that input and output share, implicit caching
+     * only, and docs/caching gives Gemini 4 models a 4,096-token minimum.
+     * "Frontier-level intelligence", in the model page's words.
+     */
+    id: 'gemini-4-neon',
+    provider: 'google',
+    displayName: 'Gemini 4 Neon',
+    inputPerMTok: 3,
+    outputPerMTok: 15,
+    contextWindow: 1_048_576,
+    cacheMinTokens: 4096,
+    caching: 'automatic',
+    multipliers: { cacheRead: 0.05, cacheWrite5m: 1, cacheWrite1h: 1, batch: 0.5 },
+    capability: 'frontier',
+    notes: GEMINI_4_NOTE,
+  },
+  {
     id: 'gemini-4-hydrogen',
     provider: 'google',
     displayName: 'Gemini 4 Hydrogen',
@@ -2030,6 +2280,27 @@ export const MODELS: ModelPricing[] = [
     multipliers: { cacheRead: 0.05, cacheWrite5m: 1, cacheWrite1h: 1, batch: 0.5 },
     capability: 'mid',
     notes: GEMINI_4_NOTE,
+  },
+  {
+    /*
+     * aistudio.google.com/docs/pricing and docs/models/gemini-helium, read
+     * 2026-12-30: $1.50/$7.50, the cache at $0.075 (5%), batch
+     * $0.75/$3.75/$0.0375, the figures of Gemini 4 Hydrogen. "Stable",
+     * 1,048,576 tokens that input and output share, implicit caching only. The
+     * caching page gives its minimum to "Gemini 4 and Gemini 3 models" and
+     * does not name this one, so none is written.
+     */
+    id: 'gemini-helium',
+    provider: 'google',
+    displayName: 'Gemini Helium',
+    inputPerMTok: 1.5,
+    outputPerMTok: 7.5,
+    contextWindow: 1_048_576,
+    cacheMinTokens: null,
+    caching: 'automatic',
+    multipliers: { cacheRead: 0.05, cacheWrite5m: 1, cacheWrite1h: 1, batch: 0.5 },
+    capability: 'mid',
+    notes: NO_PUBLISHED_CACHE_MINIMUM,
   },
   {
     /*
@@ -2531,6 +2802,76 @@ export const MODELS: ModelPricing[] = [
   },
   {
     /*
+     * docs.mistral.ai/inference/pricing.md and the model card
+     * (docs.mistral.ai/models/mistral-large-4-0.md), read 2026-12-29: $0.70 in,
+     * $0.07 cached, $2.10 out, v26.10, generally available since 2026-10-05,
+     * 1M context. The card names `mistral-large-4-0`, `mistral-large` and
+     * `mistral-large-latest` as its ids. Batch "at half price" is the inference
+     * page's.
+     *
+     * `mistral-large-latest` pointed at Large 3 until Mistral moved it, on a
+     * date no page read here gives. A call that named the pointer before then
+     * is priced at Large 4's rates, and the note says so.
+     */
+    id: 'mistral-large-4',
+    aliases: ['mistral-large-4-0', 'mistral-large', 'mistral-large-latest'],
+    provider: 'mistral',
+    displayName: 'Mistral Large 4',
+    inputPerMTok: 0.7,
+    outputPerMTok: 2.1,
+    contextWindow: 1_000_000,
+    cacheMinTokens: null,
+    caching: 'unknown',
+    multipliers: { cacheRead: 0.1, cacheWrite5m: 1, cacheWrite1h: 1, batch: 0.5 },
+    capability: 'large',
+    notes:
+      MISTRAL_CACHE_NOTE
+      + ' `mistral-large-latest` named Mistral Large 3 ($0.50/$1.50) before it named this model, and a call from then is'
+      + ' priced here at $0.70/$2.10.',
+  },
+  {
+    /*
+     * docs.mistral.ai/inference/pricing.md, the release note of 2026-12-17 and
+     * mistral.ai/cloud/inference, read 2026-12-29: $0.21 in, $0.025 cached,
+     * $0.60 out, the same on all three. The model card: `mistral-5-flash`, also
+     * `mistral-5-0-flash`, "Public Preview", 1M context, 256K output.
+     */
+    id: 'mistral-5-flash',
+    aliases: ['mistral-5-0-flash'],
+    provider: 'mistral',
+    displayName: 'Mistral 5 Flash',
+    inputPerMTok: 0.21,
+    outputPerMTok: 0.6,
+    contextWindow: 1_000_000,
+    cacheMinTokens: null,
+    caching: 'unknown',
+    /* $0.025 against $0.21: written as the division, because the ratio does not end. */
+    multipliers: { cacheRead: 0.025 / 0.21, cacheWrite5m: 1, cacheWrite1h: 1, batch: 0.5 },
+    capability: 'mid',
+    notes: MISTRAL_5_NOTE,
+  },
+  {
+    /*
+     * The same pages, read 2026-12-29: $0.105 in, $0.0125 cached, $0.30 out.
+     * The model card: `mistral-5-nano`, also `mistral-5-0-nano`, "Public
+     * Preview", 1M context, for "high-volume, latency- and cost-sensitive
+     * workloads".
+     */
+    id: 'mistral-5-nano',
+    aliases: ['mistral-5-0-nano'],
+    provider: 'mistral',
+    displayName: 'Mistral 5 Nano',
+    inputPerMTok: 0.105,
+    outputPerMTok: 0.3,
+    contextWindow: 1_000_000,
+    cacheMinTokens: null,
+    caching: 'unknown',
+    multipliers: { cacheRead: 0.0125 / 0.105, cacheWrite5m: 1, cacheWrite1h: 1, batch: 0.5 },
+    capability: 'small',
+    notes: MISTRAL_5_NOTE,
+  },
+  {
+    /*
      * Mistral Large 3, the replacement for the refused `mistral-large-2`.
      *
      * **Read by a human from `mistral.ai/pricing` on 2026-08-28, and that is the
@@ -2545,11 +2886,15 @@ export const MODELS: ModelPricing[] = [
      * `mistral-large-latest` and `mistral-large-2512` as aliases of each other,
      * both reporting the name `mistral-large-2512` and a 262,144 context, so the
      * dated id is what a usage log carries and the moving pointer is the alias.
+     *
+     * docs.mistral.ai/models/overview, read 2026-12-29: deprecated on
+     * 2026-10-31, retiring 2027-04-30, replaced by Mistral Large 4, which the
+     * moving pointer names now. Still priced, and no longer recommended.
      */
     id: 'mistral-large-2512',
-    aliases: ['mistral-large-latest'],
     provider: 'mistral',
     displayName: 'Mistral Large 3',
+    recommendable: false,
     inputPerMTok: 0.5,
     outputPerMTok: 1.5,
     contextWindow: 262_144,
@@ -2557,7 +2902,7 @@ export const MODELS: ModelPricing[] = [
     caching: 'unknown',
     multipliers: { cacheRead: 0.1, cacheWrite5m: 1, cacheWrite1h: 1, batch: 0.5 },
     capability: 'large',
-    notes: MISTRAL_CACHE_NOTE,
+    notes: `Deprecated; retires 2027-04-30. Recommended replacement: Mistral Large 4. ${MISTRAL_CACHE_NOTE}`,
   },
   {
     /*
@@ -2577,6 +2922,8 @@ export const MODELS: ModelPricing[] = [
     aliases: ['mistral-medium-latest', 'mistral-medium-3-5'],
     provider: 'mistral',
     displayName: 'Mistral Medium 3.5',
+    // Deprecated 2026-10-31 and retiring 2027-04-30 (docs.mistral.ai/models/overview, read 2026-12-29).
+    recommendable: false,
     inputPerMTok: 1.5,
     outputPerMTok: 7.5,
     contextWindow: 262_144,
@@ -2584,7 +2931,7 @@ export const MODELS: ModelPricing[] = [
     caching: 'unknown',
     multipliers: { cacheRead: 0.1, cacheWrite5m: 1, cacheWrite1h: 1, batch: 0.5 },
     capability: 'mid',
-    notes: MISTRAL_CACHE_NOTE,
+    notes: `Deprecated; retires 2027-04-30. Recommended replacement: Mistral Large 4. ${MISTRAL_CACHE_NOTE}`,
   },
   {
     /* Same page, same day. `mistral-small-2603` is what the API reports. */
@@ -2920,19 +3267,10 @@ function pricedAt(model: ModelPricing, on: Date): ModelPricing {
   let periods = periodMemo.get(model);
   if (periods === undefined) {
     periods = history.map((period) => {
-      // A period's own price only: the service tiers below are today's tables.
-      const { history: _history, promo: _promo, tiers: _tiers, multipliers: _multipliers, serviceTiers: _serviceTiers, ...rest } = model;
-      const row: ModelPricing = Object.freeze({
-        ...rest,
-        inputPerMTok: period.inputPerMTok,
-        outputPerMTok: period.outputPerMTok,
-        ...(period.tiers !== undefined ? { tiers: period.tiers } : {}),
-        ...(period.multipliers !== undefined
-          ? { multipliers: period.multipliers }
-          : model.multipliers !== undefined
-            ? { multipliers: model.multipliers }
-            : {}),
-      });
+      // A period's own price only: the row's service tiers are today's tables, so a period carries its own or none.
+      const { history: _history, promo: _promo, tiers: _tiers, serviceTiers: _serviceTiers, ...rest } = model;
+      const { until: _until, ...price } = period;
+      const row: ModelPricing = Object.freeze({ ...rest, ...price });
       return { untilMs: new Date(period.until).getTime(), row };
     });
     periodMemo.set(model, periods);

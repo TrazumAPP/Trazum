@@ -68,7 +68,7 @@ describe('from-ccusage writes the counts and sets the two figures side by side',
     // Priced by ccusage, not by the catalogue, and not borrowed from ccusage either.
     assert.match(line('claude-3-7-sonnet-20250219'), /\$0\.00450\s+\S/);
     assert.doesNotMatch(line('claude-3-7-sonnet-20250219'), /\$0\.00450\s+\$/);
-    assert.match(result.stderr, /2026-11-16/, 'the date the catalogue was read is not named');
+    assert.match(result.stderr, /2026-12-30/, 'the date the catalogue was read is not named');
   });
 
   it('prints nothing on stdout but records, and profile reads them as a usage log', () => {

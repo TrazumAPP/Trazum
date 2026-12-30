@@ -95,7 +95,11 @@ describe('a Responses API usage object', () => {
 describe('GPT-5.6 and later, as OpenAI publishes them', () => {
   // id: [input, cached, 30m write, output, 12h write] short, then long; batch is half of each.
   // pricing.md's Standard table, read 2026-11-05: the 12h write column is new since 2026-10-11.
+  // GPT-6.3 and 6.2 from the same table, read 2026-12-29. GPT-5.6 Sol is its promotional price, in force at `at`.
   const PUBLISHED = {
+    'gpt-6.3-astra': [[8, 0.4, 10, 40, 20], [16, 0.8, 20, 60, 40]],
+    'gpt-6.2-astra': [[8, 0.4, 10, 40, 20], [16, 0.8, 20, 60, 40]],
+    'gpt-6.2-sol': [[2, 0.1, 2.5, 10, 5], [4, 0.2, 5, 15, 10]],
     'gpt-6-astra': [[10, 1, 12.5, 50, 25], [20, 2, 25, 75, 50]],
     'gpt-6.1-sol': [[2, 0.1, 2.5, 10, 5], [4, 0.2, 5, 15, 10]],
     'gpt-6.1-terra': [[1, 0.05, 1.25, 5, 2.5], [2, 0.1, 2.5, 7.5, 5]],

@@ -57,7 +57,7 @@ describe('model-pricing, run', () => {
     const made = run(['model-pricing', join(dir, 'managed-settings.json'), '--reviewed', '2026-11-20', '-o', overlay]);
     assert.equal(made.status, 0, made.stderr);
     assert.match(made.stderr, /"us\.anthropic\.claude-sonnet-4-6-v1:0" is not a model the catalogue knows/);
-    assert.match(made.stderr, /1 model\(s\) at the rates in your table, times 0\.85; 21 other Claude model\(s\) at list price times 0\.85\./);
+    assert.match(made.stderr, /1 model\(s\) at the rates in your table, times 0\.85; 23 other Claude model\(s\) at list price times 0\.85\./);
     assert.match(made.stderr, /Fast mode: .*claude-fable-5-2/);
     assert.doesNotMatch(await readFile(overlay, 'utf8'), /curl|permissions/);
 

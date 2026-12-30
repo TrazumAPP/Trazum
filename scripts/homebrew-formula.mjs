@@ -9,7 +9,7 @@
  *   node scripts/homebrew-formula.mjs --version 2.7.12 --stdout   print instead of writing
  *
  * The formula lives in `packaging/homebrew/trazum.rb` and is copied by the
- * owner into the tap repository, `Davmunrey/homebrew-trazum`, under
+ * owner into the tap repository, `TrazumAPP/homebrew-trazum`, under
  * `Formula/trazum.rb`. Nothing in this repository pushes it there: that would
  * need a token `docs/compliance/secret-rotation.md` does not cover, and
  * #781 forbids asking for one. `RELEASES.md` names the manual step.

@@ -28,8 +28,8 @@ const { version, cliPackage, files, action } = DOWNLOAD;
 export const CLI_COMMANDS = [
   { id: 'npx', command: `npx ${cliPackage}@${version} bill` },
   { id: 'npm', command: `npm install -g ${cliPackage}@${version}` },
-  // The tap is the repository `Davmunrey/homebrew-trazum`; the formula inside it names one version.
-  { id: 'brew', command: 'brew install Davmunrey/trazum/trazum' },
+  // The tap is the repository `TrazumAPP/homebrew-trazum`; the formula inside it names one version.
+  { id: 'brew', command: 'brew install TrazumAPP/trazum/trazum' },
 ] as const;
 
 /** Installing the extension from a terminal, as VS Code documents it. */

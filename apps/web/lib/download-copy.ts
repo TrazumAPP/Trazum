@@ -78,7 +78,7 @@ export const DOWNLOAD_COPY: Record<MarketingLocale, DownloadCopy> = {
     cliOnce: 'Run it once, install nothing',
     cliGlobal: 'Install it for every project',
     cliBrew: 'From the Homebrew tap',
-    cliBrewNote: 'The tap is `Davmunrey/homebrew-trazum`. The maintainer updates it by hand after each release, so it can name an older version than npm.',
+    cliBrewNote: 'The tap is `TrazumAPP/homebrew-trazum`. The maintainer updates it by hand after each release, so it can name an older version than npm.',
 
     mcpTitle: 'MCP server',
     mcpLede:
@@ -128,7 +128,7 @@ export const DOWNLOAD_COPY: Record<MarketingLocale, DownloadCopy> = {
     cliOnce: 'Ejecútalo una vez, sin instalar nada',
     cliGlobal: 'Instálalo para todos tus proyectos',
     cliBrew: 'Desde el tap de Homebrew',
-    cliBrewNote: 'El tap es `Davmunrey/homebrew-trazum`. El responsable lo actualiza a mano tras cada versión, así que puede nombrar una versión anterior a la de npm.',
+    cliBrewNote: 'El tap es `TrazumAPP/homebrew-trazum`. El responsable lo actualiza a mano tras cada versión, así que puede nombrar una versión anterior a la de npm.',
 
     mcpTitle: 'Servidor MCP',
     mcpLede:
@@ -178,7 +178,7 @@ export const DOWNLOAD_COPY: Record<MarketingLocale, DownloadCopy> = {
     cliOnce: 'Lancer une fois, sans rien installer',
     cliGlobal: 'Installer pour tous les projets',
     cliBrew: 'Depuis le tap Homebrew',
-    cliBrewNote: 'Le tap est `Davmunrey/homebrew-trazum`. Le mainteneur le met à jour à la main après chaque version ; il peut donc nommer une version plus ancienne que npm.',
+    cliBrewNote: 'Le tap est `TrazumAPP/homebrew-trazum`. Le mainteneur le met à jour à la main après chaque version ; il peut donc nommer une version plus ancienne que npm.',
 
     mcpTitle: 'Serveur MCP',
     mcpLede:
@@ -228,7 +228,7 @@ export const DOWNLOAD_COPY: Record<MarketingLocale, DownloadCopy> = {
     cliOnce: 'Einmal ausführen, nichts installieren',
     cliGlobal: 'Für alle Projekte installieren',
     cliBrew: 'Aus dem Homebrew-Tap',
-    cliBrewNote: 'Der Tap heißt `Davmunrey/homebrew-trazum`. Der Maintainer aktualisiert ihn nach jedem Release von Hand; er kann daher eine ältere Version nennen als npm.',
+    cliBrewNote: 'Der Tap heißt `TrazumAPP/homebrew-trazum`. Der Maintainer aktualisiert ihn nach jedem Release von Hand; er kann daher eine ältere Version nennen als npm.',
 
     mcpTitle: 'MCP-Server',
     mcpLede:
@@ -278,7 +278,7 @@ export const DOWNLOAD_COPY: Record<MarketingLocale, DownloadCopy> = {
     cliOnce: 'Execute uma vez, sem instalar nada',
     cliGlobal: 'Instale para todos os projetos',
     cliBrew: 'Pelo tap do Homebrew',
-    cliBrewNote: 'O tap é `Davmunrey/homebrew-trazum`. O mantenedor o atualiza à mão após cada versão, então ele pode citar uma versão mais antiga que a do npm.',
+    cliBrewNote: 'O tap é `TrazumAPP/homebrew-trazum`. O mantenedor o atualiza à mão após cada versão, então ele pode citar uma versão mais antiga que a do npm.',
 
     mcpTitle: 'Servidor MCP',
     mcpLede:

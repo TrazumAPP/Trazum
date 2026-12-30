@@ -59,6 +59,12 @@ npx @trazum/cli bill ./usage-export.jsonl
 
 ### Install it another way
 
+On a Mac or Linux with Homebrew:
+
+```bash
+brew install TrazumAPP/trazum/trazum
+```
+
 Everything below is on the **[download page](https://trazum.vercel.app/download)**,
 with the commands copyable and each pinned to an exact version: the CLI with
 `npm install -g` or the Homebrew tap, the MCP server for Claude Code, Claude

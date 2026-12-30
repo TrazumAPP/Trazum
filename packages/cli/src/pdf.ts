@@ -1,5 +1,6 @@
 import { PdfDocument, UNLABELLED, formatUsd, pdfFit, pdfWrap, sharesOf, spendByMonth } from '@trazum/core';
 import type { PdfColor, PdfFont, UsageBreakdown } from '@trazum/core';
+import { summedRowsCaveat, wordedFor } from './counting.js';
 import { tierCeilingCaveat } from './markdown.js';
 import type { ProfileMarkdownInput } from './markdown.js';
 import { dayOf, spanDays } from './time.js';
@@ -49,7 +50,8 @@ export interface ProfilePdfOptions {
 
 /** The profile as one PDF. Same input as the HTML and Markdown doors. */
 export function renderProfilePdf(input: ProfileMarkdownInput, options: ProfilePdfOptions = {}): Uint8Array {
-  const { report, levers, cache, t, gates, window, stalePricing, apiEquivalent } = input;
+  const { report, levers, cache, gates, window, stalePricing, apiEquivalent } = input;
+  const t = wordedFor(report, input.t);
   const n = (value: number): string => value.toLocaleString(t.numberLocale);
   const pct = (share: number): string => `${(share * 100).toFixed(1)}%`;
   const showLabel = (label: string): string => (label === UNLABELLED ? t.profile.unlabelled() : label);
@@ -218,6 +220,8 @@ export function renderProfilePdf(input: ProfileMarkdownInput, options: ProfilePd
 
   // The caveats, ahead of every table, as in the HTML door.
   const caveats: string[] = [];
+  const summed = summedRowsCaveat(report, t);
+  if (summed !== null) caveats.push(summed);
   if (report.unpricedModels.length > 0) {
     caveats.push(t.profile.unpriced(report.unpricedModels.join(', '), report.unpriced.calls));
   }

@@ -65,7 +65,7 @@ describe('a ceiling, with its floor, wherever the bill is read', () => {
     const result = run(['bill', path, '--table']);
     assert.equal(result.status, 0, result.stderr);
     saysRange(result.stdout, 'the bill statement');
-    assert.match(flat(result.stdout), /\$0\.3305 across 2 priced call\(s\)/, 'the total is not the ceiling plus the decided call');
+    assert.match(flat(result.stdout), /\$0\.3305 across 2 priced record\(s\), calls and rows/, 'the total is not the ceiling plus the decided call');
   });
 
   it('the receipt carries it as a gap a machine can read, and says it on stderr', async () => {

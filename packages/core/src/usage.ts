@@ -480,6 +480,16 @@ export interface UsageProfileReport {
    */
   skippedLines: number[];
   /**
+   * How many of the records profiled, priced or not, sum several requests
+   * (`UsageRecord.requests`) rather than being one call. Every `calls` figure
+   * here counts records, so where this equals all of them they are rows, and
+   * where it is fewer they are calls and rows added together.
+   *
+   * Absent when there is none, which is every per-call log: its profile is
+   * the document it always was.
+   */
+  summedRecords?: number;
+  /**
    * What re-sending the conversation costs, where the log carries a session.
    *
    * Empty when it does not, which is a different statement from zero growth — the
@@ -1360,6 +1370,22 @@ export interface UsageProfileOptions {
   untilMs?: number;
 }
 
+/** What the `calls` figures of a report count: calls, rows that each sum several requests, or both. */
+export type RecordCounting = 'calls' | 'rows' | 'mixed';
+
+/** `RecordCounting` for one report, or for several whose counts are printed together. */
+export function recordCounting(
+  ...reports: ReadonlyArray<Pick<UsageProfileReport, 'total' | 'unpriced' | 'summedRecords'>>
+): RecordCounting {
+  let records = 0;
+  let summed = 0;
+  for (const report of reports) {
+    records += report.total.calls + report.unpriced.calls;
+    summed += report.summedRecords ?? 0;
+  }
+  return summed === 0 ? 'calls' : summed === records ? 'rows' : 'mixed';
+}
+
 /**
  * Reads a usage log and says where the money went.
  *
@@ -1382,6 +1408,7 @@ export function profileUsage(text: string, options: UsageProfileOptions): UsageP
   const byPair = new Map<string, UsageBreakdown>();
   const unpricedModels = new Set<string>();
   const skippedLines: number[] = [];
+  let summedRecords = 0;
   /**
    * Fed in the pass this function already makes, rather than by keeping the records
    * for a second one: a usage log is measured in megabytes, and what this holds is
@@ -1490,6 +1517,7 @@ export function profileUsage(text: string, options: UsageProfileOptions): UsageP
      * whether somebody set `label`.
      */
     coverage.parsed += 1;
+    if (record.requests !== undefined) summedRecords += 1;
     if (record.label !== null) coverage.label += 1;
     if (record.interactive === true) coverage.interactive += 1;
     if (record.session !== null) coverage.session += 1;
@@ -1657,6 +1685,7 @@ export function profileUsage(text: string, options: UsageProfileOptions): UsageP
     unpricedModels: [...unpricedModels].sort(),
     unpriced,
     skippedLines,
+    ...(summedRecords > 0 ? { summedRecords } : {}),
     conversations: conversations.finish(total.totalUsd),
     hasSessions,
     outputShapes: output.finish(total.totalUsd),

@@ -167,6 +167,7 @@ import {
   profilePrompt,
   profileToCsv,
   profileUsage,
+  recordCounting,
   weekWindows,
   promptId,
   providerFromEnv,
@@ -240,6 +241,7 @@ import type {
   UsageProfileReport,
   WeekWindow,
   BillPeriodUnit,
+  RecordCounting,
   WaiverUse,
   InitDecline,
   InitJustification,
@@ -342,6 +344,7 @@ import type { CliMessages } from './i18n/index.js';
 // style.test.js holds the contract: stripped colour output is byte-identical
 // to plain output, and a pipe stays plain.
 import { runCrontab } from './git.js';
+import { countColumn, wordedFor } from './counting.js';
 import { checkedWeekly } from './weekly.js';
 import {
   ITEMS as PROACTIVE_ITEMS,
@@ -3609,18 +3612,19 @@ function refuseEmptyPeriod(
   pricing: PricingCatalogue,
   t: CliMessages,
   zone?: string,
-  rows: { counting: BillCounting; covers: ReadonlyArray<{ fromMs: number; toMs: number }> } = { counting: 'calls', covers: [] },
+  covers: ReadonlyArray<{ fromMs: number; toMs: number }> = [],
 ): void {
   if (period.words === undefined || report.total.calls > 0 || report.unpriced.calls > 0) return;
   const whole = profileUsage(text, { catalogue: pricing });
   if (whole.total.calls === 0 && whole.unpriced.calls === 0) return;
   /* A ccusage row covers its whole period, not only the instant it is dated at. */
-  const span = spanWith(whole.span, rows.covers);
+  const span = spanWith(whole.span, covers);
   if (span === null) throw new Error(t.profile.windowNeedsClock());
+  const counting = recordCounting(whole);
   const from = zone === undefined ? dayOf(span.fromMs) : dayInZone(span.fromMs, zone);
   const to = zone === undefined ? dayOf(span.toMs) : dayInZone(span.toMs, zone);
   throw new Error(
-    `${rows.counting === 'calls' ? t.bill.windowMatchesNothing(from, to) : t.bill.windowMatchesNothingRows(from, to, rows.counting === 'mixed')}${period.relative ? ` ${t.profile.windowRelativeEmpty()}` : ''}`,
+    `${counting === 'calls' ? t.bill.windowMatchesNothing(from, to) : t.bill.windowMatchesNothingRows(from, to, counting === 'mixed')}${period.relative ? ` ${t.profile.windowRelativeEmpty()}` : ''}`,
   );
 }
 
@@ -3718,7 +3722,7 @@ async function commandReceipt(
  * reader is told and what the file carries cannot drift apart. Shared with
  * `bill`, which ends on the same receipt.
  */
-function printReceiptSummary(document: ReceiptDocument, t: CliMessages, counting: BillCounting = 'calls'): void {
+function printReceiptSummary(document: ReceiptDocument, t: CliMessages, counting: RecordCounting = 'calls'): void {
   if (document.lines.length === 0) {
     console.error(t.receipt.nothingToBill());
   } else {
@@ -4396,14 +4400,11 @@ async function billBody(args: Args, pricing: PricingCatalogue, t: CliMessages): 
   const otherLines = only === null ? gathered.otherLines : [];
   const codexFiles = agent === undefined || agent === 'codex' ? gathered.codexFiles : 0;
   /*
-    A row of a ccusage report is a period's total for one model, not a call:
-    the statement counts rows where every record is one, and says which are
-    which where they are mixed. And a row is not cut: a zone, a window edge or
-    a split that would fall inside one is refused before anything is written.
+    A row of a ccusage report is a period's total for one model, and its span
+    is known, so it is not cut: a zone, a window edge or a split that would
+    fall inside one is refused before anything is written.
   */
   const ccusageRead = only === null ? gathered.ccusage : [];
-  const ccusageRows = only === null ? gathered.ccusageRows : 0;
-  const counting: BillCounting = ccusageRows === 0 ? 'calls' : ccusageRows === lines.length ? 'rows' : 'mixed';
   refuseCcusageCuts(args, ccusageRead, zone, period, by, t);
   const windowed = {
     ...(period.sinceMs !== undefined ? { sinceMs: period.sinceMs } : {}),
@@ -4421,7 +4422,27 @@ async function billBody(args: Args, pricing: PricingCatalogue, t: CliMessages): 
     ...(period.sinceMs !== undefined ? { sinceMs: period.sinceMs } : {}),
     ...(period.untilMs !== undefined ? { untilMs: period.untilMs } : {}),
   });
-  refuseEmptyPeriod(text, report, period, pricing, t, zone, { counting, covers: ccusageCovers({}) });
+  refuseEmptyPeriod(text, report, period, pricing, t, zone, ccusageCovers({}));
+  /*
+    What the counts count (#961): calls, or records that each sum several
+    requests, whichever door they came through. The rows of a log do not say
+    what stretch of time they cover, where a ccusage report's do, so what is
+    refused on the report is said here on the log.
+  */
+  const counting = recordCounting(report);
+  const ccusageRows = ccusageRead.reduce(
+    (sum, { records }) =>
+      sum + records.filter(({ ts }) => Date.parse(ts) >= (period.sinceMs ?? -Infinity) && Date.parse(ts) < (period.untilMs ?? Infinity)).length,
+    0,
+  );
+  const logRows = (report.summedRecords ?? 0) - ccusageRows;
+  const cutting = ['timezone', 'since', 'until', 'by'].filter((flag) => args.flags.has(flag)).map((flag) => `--${flag}`);
+  const rowsCut = logRows > 0 && cutting.length > 0 ? t.bill.summedRowsCut(logRows, cutting.join(', ')) : null;
+  if (logRows > 0) {
+    for (const flag of ['csv-out', 'otlp-out', 'prom-out']) {
+      if (args.flags.has(flag)) console.error(t.bill.summedRowsField(logRows, `--${flag}`));
+    }
+  }
   const document = receiptFrom(report, pricing, boolFlag(args, 'stamp') ? { emittedAt: new Date() } : {});
   const billDocument = codexFiles === 0 ? document : {
     ...document,
@@ -4495,6 +4516,8 @@ async function billBody(args: Args, pricing: PricingCatalogue, t: CliMessages): 
   /* ccusage reads the same agent sessions, so its counts are priced at the same API rates and carry the same caveat. */
   console.error(t.bill.sources(sources, fileCount));
   printReceiptSummary(document, t, counting);
+  // The statement carries it on stdout; the receipt has no place for it.
+  if (!statement && rowsCut !== null) console.error(cErr.yellow(rowsCut));
   /*
     A ccusage report read beside, or instead of, everything else: what ccusage
     charged for the same counts, per model, where it differs from this bill.
@@ -4543,7 +4566,7 @@ async function billBody(args: Args, pricing: PricingCatalogue, t: CliMessages): 
               0,
             ),
           };
-    printBillStatement(report, labelledByProject > 0, t, period.words, agentSessions, byAgent.length > 1 ? byAgent : [], by, zone, zoned, counting, ccusageView);
+    printBillStatement(report, labelledByProject > 0, t, period.words, agentSessions, byAgent.length > 1 ? byAgent : [], by, zone, zoned, rowsCut, ccusageView);
   } else if (zone !== undefined) {
     console.error(t.bill.zoneReceiptNote(zone));
   }
@@ -4715,13 +4738,6 @@ async function geminiProjectLabelFor(file: string): Promise<string | undefined> 
 }
 
 /**
- * What the statement's counts are: calls, rows of a report that sums them
- * (ccusage's, #786), or both at once. A row is a period's total and is never
- * printed as a call.
- */
-type BillCounting = 'calls' | 'rows' | 'mixed';
-
-/**
  * The bill as a person reads it: the total, by project, by model, and what
  * is not in the total, on stdout. The receipt's figures, rendered: nothing
  * here is computed that the receipt does not carry.
@@ -4729,16 +4745,18 @@ type BillCounting = 'calls' | 'rows' | 'mixed';
 function printBillStatement(
   report: UsageProfileReport,
   byProject: boolean,
-  t: CliMessages,
+  messages: CliMessages,
   window?: { since: string; until: string },
   apiEquivalent = false,
   byAgent: { name: string; calls: number; usd: number }[] = [],
   by?: BillPeriodUnit,
   zone?: string,
   zoned?: UsageProfileReport['spendByDay'],
-  counting: BillCounting = 'calls',
+  logRowsCut: string | null = null,
   ccusageView?: { covers: ReadonlyArray<{ fromMs: number; toMs: number }>; monthsCut: number },
 ): void {
+  const counting = recordCounting(report);
+  const t = wordedFor(report, messages);
   const n = (value: number): string => value.toLocaleString(t.numberLocale);
   /* The day an instant falls on: UTC, or the zone `--timezone` named (#826). */
   const dayAt = (ms: number): string => (zone === undefined ? dayOf(ms) : dayInZone(ms, zone));
@@ -4756,7 +4774,7 @@ function printBillStatement(
   };
   const columns = (first: string): TableColumn[] => [
     { header: first, align: 'left' },
-    { header: counting === 'calls' ? t.bill.colCalls() : counting === 'rows' ? t.bill.colRows() : t.bill.colRecords(), align: 'right' },
+    { header: countColumn(counting, t), align: 'right' },
     { header: 'USD', align: 'right' },
     { header: t.bill.colShare(), align: 'left' },
     { header: '', align: 'right' },
@@ -4855,7 +4873,10 @@ function printBillStatement(
         : t.bill.statementUnpricedRecords(report.unpricedModels.join(', '), report.unpriced.calls),
     );
   }
-  if (counting === 'mixed') draw.note('aside', t.bill.statementMixedRows());
+  if (counting === 'mixed' && ccusageView !== undefined) draw.note('aside', t.bill.statementMixedRows());
+  /* Rows out of a log, whose span is not known: what a cut by date does to one when one was asked for, what they are when not. */
+  if (logRowsCut !== null) draw.note('caution', logRowsCut);
+  else if (counting !== 'calls' && ccusageView === undefined) draw.note('aside', t.bill.summedRows(report.summedRecords ?? 0, report.total.calls + report.unpriced.calls));
   const ceiling = tierCeilingLine(report, t);
   if (ceiling !== null) draw.note('caution', ceiling);
   if (report.skippedLines.length > 0) draw.note('caution', t.bill.statementUnread(report.skippedLines.length));
@@ -5710,7 +5731,7 @@ function printCcusageConversion(conversion: CcusageConversion, t: CliMessages): 
   if (conversion.projectNotGrouped) console.error(t.fromCcusage.projectNotGrouped());
   if (conversion.records.length > 0) {
     console.error(t.fromCcusage.notCarried());
-    console.error(t.fromCcusage.logCountsCalls());
+    console.error(t.fromCcusage.logCountsRows());
   }
 }
 

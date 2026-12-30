@@ -1,3 +1,5 @@
+import type { RecordCounting } from '@trazum/core';
+
 import type { CliMessages } from './types.js';
 
 /** Counts, grouped. A log with forty thousand torn lines should say so legibly. */
@@ -17,6 +19,11 @@ const ccusageUnit = (report: 'daily' | 'weekly' | 'monthly' | 'session'): string
 
 const plural = (value: number, one: string, many = `${one}s`): string =>
   `${count(value)} ${value === 1 ? one : many}`;
+
+/** What a count counts, agreeing with it: a record that sums requests is a row, never a call (#961). */
+const RECORD_WORDS: Readonly<Record<RecordCounting, readonly [string, string]>> = { calls: ['call', 'calls'], rows: ['row', 'rows'], mixed: ['record', 'records'] };
+const capital = (word: string): string => word[0]!.toUpperCase() + word.slice(1);
+const recordWord = (one: boolean, counting: RecordCounting): string => RECORD_WORDS[counting][one ? 0 : 1];
 
 /** "(46 days ago)", or nothing when the age is unknown. */
 const ago = (days: number | null): string =>
@@ -422,7 +429,7 @@ ${bold('OPTIONS FOR from-ccusage')}
   total, not a call. A project's name, which is a path, is written out only as
   the label you give it. It reads the file it is given: it does not run
   ccusage. bill reads the same file and counts its rows as rows; the log
-  written here is read as any other, and its records are counted as calls.
+  written here is read as any other, and bill counts its records as rows too.
 
 ${bold('OPTIONS FOR from-helicone')}
   -o, --out <file>            Write the usage log there instead of stdout.
@@ -2433,9 +2440,9 @@ ${bold('EXAMPLES')}
     statementHeading: () => 'Your bill',
     statementTotal: (usd, calls) => `${usd} across ${calls.toLocaleString('en-US')} priced call(s)`,
     statementTotalRows: (usd, rows) =>
-      `${usd} across ${rows.toLocaleString('en-US')} priced row(s) of a ccusage report, each a period's total for one model and not a call`,
+      `${usd} across ${rows.toLocaleString('en-US')} priced row(s), each a total of several requests for one model and not a call`,
     statementTotalMixed: (usd, records) =>
-      `${usd} across ${records.toLocaleString('en-US')} priced record(s), calls and ccusage rows together`,
+      `${usd} across ${records.toLocaleString('en-US')} priced record(s), calls and rows that each sum several requests together`,
     statementMixedRows: () =>
       'Some of these records are rows of a ccusage report, each a day\'s, week\'s, month\'s or session\'s total for one model, so the counts here add calls and rows. ccusage does not count requests.',
     colProject: () => 'project',
@@ -2444,8 +2451,8 @@ ${bold('EXAMPLES')}
     colAgent: () => 'agent',
     colPeriod: (unit) => unit,
     earlierPeriods: (count, unit) => `… and ${count} earlier ${unit}(s)`,
-    periodsUndated: (calls, usd, unit) =>
-      `${usd} from ${calls} call(s) with no timestamp is in the total and in no ${unit}.`,
+    periodsUndated: (calls, usd, unit, counting = 'calls') =>
+      `${usd} from ${calls} ${recordWord(true, counting)}(s) with no timestamp is in the total and in no ${unit}.`,
     periodHint: (since, until, unit) => `One ${unit} on its own: --since ${since} --until ${until}.`,
     badBy: (value) => `--by takes day, week or month, not "${value}".`,
     badAgent: (value, known) => `--agent does not know "${value}". The agents it names are ${known}.`,
@@ -2467,13 +2474,19 @@ ${bold('EXAMPLES')}
     moreRows: (count) => `… and ${count} more`,
     colMonth: () => 'month',
     earlierMonths: (count) => `… and ${count} earlier month(s)`,
-    monthsUndated: (calls, usd) =>
-      `${usd} from ${calls} call(s) with no timestamp is in the total and in no month.`,
+    monthsUndated: (calls, usd, counting = 'calls') =>
+      `${usd} from ${calls} ${recordWord(true, counting)}(s) with no timestamp is in the total and in no month.`,
     monthHint: (since, until) => `One month on its own: --since ${since} --until ${until}.`,
     statementUnpriced: (models, calls) =>
       `Not in the total: ${calls} call(s) to ${models}, which the catalogue does not price. Named, never counted as $0.`,
     statementUnpricedRecords: (models, records) =>
-      `Not in the total: ${records} record(s) on ${models}, which the catalogue does not price. Named, never counted as $0, and never priced at ccusage's figure.`,
+      `Not in the total: ${records} record(s) on ${models}, which the catalogue does not price. Named, never counted as $0.`,
+    summedRows: (rows, records) =>
+      `${rows === records ? (rows === 1 ? 'This record is a row that sums' : `These ${count(rows)} records are rows that each sum`) : `${count(rows)} of these ${count(records)} records ${rows === 1 ? 'is a row that sums' : 'are rows that each sum'}`} several requests, as a usage report writes them, and not ${rows === 1 ? 'a call' : 'calls'}. The log does not say what stretch of time a row covers, so each is billed whole at the instant it is dated.`,
+    summedRowsCut: (rows, flags) =>
+      `${flags}: a cut by date, and ${plural(rows, 'record')} here ${rows === 1 ? 'is a row' : 'are rows'} that ${rows === 1 ? 'sums' : 'each sum'} several requests over a stretch of time the log does not give. All of a row falls where its date does, so a day's, week's or month's total can land whole on another day or outside the period. To cut it exactly, ask the report's own tool for the days, period and zone you want, and bill that file.`,
+    summedRowsField: (rows, flag) =>
+      `${flag}: its calls figures count records, and ${plural(rows, 'record')} here ${rows === 1 ? 'is a row' : 'are rows'} that ${rows === 1 ? 'sums' : 'each sum'} several requests, so there they count rows.`,
     ccusageWindowed: () =>
       "ccusage's own figures cover the whole report, not the period asked for, so they are not set beside this bill. trazum from-ccusage on the file sets them beside the catalogue's, model by model.",
     ccusageTimezone: () =>
@@ -2530,7 +2543,7 @@ ${bold('EXAMPLES')}
     windowMatchesNothing: (from, to) =>
       `No call falls inside this period. What was read covers ${from} → ${to}. A period with nothing in it is not a $0 bill: check the dates, or leave --since/--until off to bill everything.`,
     windowMatchesNothingRows: (from, to, mixed) =>
-      `${mixed ? 'No call and no row of the ccusage report' : 'No row of the ccusage report'} falls inside this period. What was read covers ${from} → ${to}. A period with nothing in it is not a $0 bill: check the dates, or leave --since/--until off to bill everything.`,
+      `${mixed ? 'No call and no row' : 'No row'} falls inside this period. What was read covers ${from} → ${to}. A period with nothing in it is not a $0 bill: check the dates, or leave --since/--until off to bill everything.`,
     written: (file) => `Wrote ${file}.`,
     rangeConflict: (flag) =>
       `--git-range sets the period itself, from the commits, and prints its own statement: it cannot be combined with ${flag}.`,
@@ -2631,8 +2644,8 @@ ${bold('EXAMPLES')}
       'A project mapping was given and no row named a project, so the split you asked for was not made. ccusage names projects in claude daily --instances and in claude session.',
     notCarried: () =>
       "ccusage's report does not carry US-only inference or web searches, which Claude Code's own sessions record and Anthropic bills. Priced from this report, those are a floor; trazum bill on the sessions themselves has them.",
-    logCountsCalls: () =>
-      "The log written here is read by every command as any other usage log: its records are priced as rows that sum requests, and counted as calls, the way the rows of Anthropic's usage report are. Nothing refuses --timezone, --since, --until or --by on it either, so they can move a row to another day or cut it at a window's edge. trazum bill on the ccusage file itself counts them as rows and refuses what would move or cut one.",
+    logCountsRows: () =>
+      "The log written here is read as any other usage log. bill and weekly count its records as rows, never as calls. The log does not say what stretch of time a row covers, so --timezone, --since, --until or --by on it places each row whole where its date is, and bill says so. trazum bill on the ccusage file itself knows the span, and refuses what would move or cut a row.",
     comparisonHeading: () => "ccusage's figure and the catalogue's, for the same counts:",
     colModel: () => 'model, as ccusage names it',
     colCcusage: () => 'ccusage',
@@ -2786,24 +2799,26 @@ ${bold('EXAMPLES')}
   weekly: {
     heading: (firstDay, lastDay) => `Trazum, the week of ${firstDay} to ${lastDay}`,
     billHeading: () => 'The bill',
-    billTotal: (usd, calls) => `**${usd}** over ${calls} ${calls === '1' ? 'call' : 'calls'}, measured from the logs and priced with the catalogue's own rates.`,
+    billTotal: (usd, calls, counting) => `**${usd}** over ${calls} ${recordWord(calls === '1', counting)}, measured from the logs and priced with the catalogue's own rates.`,
     noCalls: (firstDay, lastDay) =>
       `No call in the logs falls between ${firstDay} and ${lastDay}, so there is no bill to state for it. That is not a bill of nothing: either nothing ran, or what ran was not written to a log this was given.`,
     colModel: () => 'Model',
-    colCalls: () => 'Calls',
+    colCalls: (counting) => capital(recordWord(false, counting)),
     colUsd: () => 'USD',
     moreModels: (count) => `${count} more models, smaller than these.`,
-    unpriced: (models, calls) =>
-      `Calls on models the catalogue cannot price: ${calls} (${models}). They are not in the bill above, which is therefore a floor.`,
+    unpriced: (models, calls, counting) =>
+      `${capital(recordWord(false, counting))} on models the catalogue cannot price: ${calls} (${models}). They are not in the bill above, which is therefore a floor.`,
     undated: (count) =>
       `Calls with no timestamp: ${count}. They cannot be placed in any week and are left out, not guessed into this one.`,
+    summedRows: () =>
+      'Some of these records are rows that each sum several requests, as a usage report writes them, and not calls. The log does not say what stretch of time a row covers, so each is billed whole in the week its date is in, even where it ran across the edge of one.',
     movedHeading: (firstDay, lastDay) => `Against the week before (${firstDay} to ${lastDay})`,
     noWeekBefore: () =>
       'No call in the logs falls in the week before, so there is nothing to compare with. A percentage of nothing is not printed.',
     ccusageRows: () =>
       'weekly bills the seven days before --until and counts calls, and a row of a ccusage report is the total of a whole day, week, month or session, not a call: the week would cut rows at its edges and count them as calls. So weekly does not read a ccusage report. trazum bill on the file bills it.',
-    moved: (delta, pct, now, before, calls) =>
-      `The bill moved ${delta}${pct === null ? '' : ` (${pct})`} against the week before: ${now} now, ${before} then, over ${calls} ${calls === '1' ? 'call' : 'calls'}. Both are measured.`,
+    moved: (delta, pct, now, before, calls, counting) =>
+      `The bill moved ${delta}${pct === null ? '' : ` (${pct})`} against the week before: ${now} now, ${before} then, over ${calls} ${recordWord(calls === '1', counting)}. Both are measured.`,
     unchanged: (now, before) => `The week cost the same as the week before: ${now} now, ${before} then. Both are measured.`,
     moversHeading: () => 'What moved most, by model:',
     mover: (model, before, now, delta) => `${model}: ${before} then, ${now} now (${delta})`,
@@ -2812,7 +2827,7 @@ ${bold('EXAMPLES')}
       "Nothing in this week's calls gives a change to propose: no cheaper model that fits, no batchable call, no settled cache loss and no truncation retry.",
     projected: (usd) => `${usd} projected saving on this week's calls. Projected, not measured: it has not happened.`,
     stake: (usd) => `${usd} already spent on this problem this week. Measured, not projected.`,
-    measuredBefore: (usd, calls) => `Measured before the change: this workload on this model cost ${usd} over ${calls} ${calls === '1' ? 'call' : 'calls'} this week.`,
+    measuredBefore: (usd, calls, counting) => `Measured before the change: this workload on this model cost ${usd} over ${calls} ${recordWord(calls === '1', counting)} this week.`,
     moreChanges: (count) => `${count} more changes are in the plan and are smaller than these.`,
     verifyHow: () =>
       'How each will be checked: `trazum plan <log> --out plan.json` before changing anything, then `trazum verify plan.json --against <the newer log>` after. It says for each action whether the change arrived, did not arrive, or cannot be told, and what the bill did. Until then a projected saving is a projection.',
@@ -2823,8 +2838,8 @@ ${bold('EXAMPLES')}
     wrote: (path) => `Weekly summary written to ${path}.`,
     notifyUnavailable: (command) => `--notify asked for a desktop notification, and this machine has no ${command}, so none was sent. The summary is written all the same.`,
     notifyFailed: (command, why) => `--notify: ${command} refused (${why}), so no notification was shown. The summary is written all the same.`,
-    headline: (usd, calls, delta, pct) =>
-      `Trazum, this week: ${usd} over ${calls} ${calls === '1' ? 'call' : 'calls'}${delta === null ? '' : `, ${delta}${pct === null ? '' : ` (${pct})`} against the week before`}.`,
+    headline: (usd, calls, delta, pct, counting) =>
+      `Trazum, this week: ${usd} over ${calls} ${recordWord(calls === '1', counting)}${delta === null ? '' : `, ${delta}${pct === null ? '' : ` (${pct})`} against the week before`}.`,
   },
   proactive: {
     heading: () => 'Trazum, speaking first',
@@ -3494,7 +3509,7 @@ ${bold('EXAMPLES')}
     noTarget: () =>
       'Point this at a usage log: trazum profile usage.jsonl, one JSON object per line, each with a "model" and the "usage" object the API returned. Add "label" (which workload), "session" (which conversation) and "ts" (when) while you are there: without them every call looks alike, and the largest findings this command makes, conversation growth, and whether the cache TTL fits how fast your turns come, cannot be made at all. Recording it is four lines in your own code, it never contains prompt text, and the session key is grouped by and never printed.',
     heading: () => 'Where the money went',
-    calls: (n) => plural(n, 'call'),
+    calls: (n, counting = 'calls') => plural(n, ...RECORD_WORDS[counting]),
     spent: (calls, total) => `${calls} · ${total}`,
     part: (name, usd, pct, tokens) => `${name.padEnd(13)}${usd.padStart(11)}  ${pct.padStart(5)}   ${tokens} tokens`,
     partInput: () => 'Input',
@@ -3530,8 +3545,8 @@ ${bold('EXAMPLES')}
     biggestPart: (name, pct) => `${name} is ${pct} of this bill.`,
     outputDominates: (pct) =>
       `Output is ${pct} of this bill, so shortening prompts has a low ceiling here. What moves it is asking for shorter answers and capping max_tokens.`,
-    unpriced: (models, calls) =>
-      `${count(calls)} ${calls === 1 ? 'call is' : 'calls are'} not in these totals, because the pricing catalogue does not know: ${models}. Add them with a pricing overlay (--pricing) to include them.`,
+    unpriced: (models, calls, counting = 'calls') =>
+      `${count(calls)} ${recordWord(calls === 1, counting)} ${calls === 1 ? 'is' : 'are'} not in these totals, because the pricing catalogue does not know: ${models}. Add them with a pricing overlay (--pricing) to include them.`,
     skipped: (lineCount, lines) =>
       `${count(lineCount)} ${lineCount === 1 ? 'line' : 'lines'} could not be read and ${lineCount === 1 ? 'was' : 'were'} left out (${lineCount === 1 ? 'line' : 'lines'} ${lines}).`,
     empty: () => 'No usage records in that file.',

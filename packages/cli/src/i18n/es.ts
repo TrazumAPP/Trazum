@@ -1,3 +1,5 @@
+import type { RecordCounting } from '@trazum/core';
+
 import type { CliMessages } from './types.js';
 
 /** Counts, grouped. A log with forty thousand torn lines should say so legibly. */
@@ -13,6 +15,11 @@ const ccusageUnitEs = (report: 'daily' | 'weekly' | 'monthly' | 'session'): { re
 
 const plural = (value: number, one: string, many = `${one}s`): string =>
   `${count(value)} ${value === 1 ? one : many}`;
+
+/** What a count counts, agreeing with it: a record that sums requests is a row, never a call (#961). */
+const RECORD_WORDS: Readonly<Record<RecordCounting, readonly [string, string]>> = { calls: ['llamada', 'llamadas'], rows: ['fila', 'filas'], mixed: ['registro', 'registros'] };
+const capital = (word: string): string => word[0]!.toUpperCase() + word.slice(1);
+const recordWord = (one: boolean, counting: RecordCounting): string => RECORD_WORDS[counting][one ? 0 : 1];
 
 /** "(hace 46 días)", o nada cuando no se sabe la antigüedad. */
 const hace = (days: number | null): string =>
@@ -544,7 +551,7 @@ ${bold('OPCIONES DE from-ccusage')}
   proyecto, que es una ruta, solo se escribe como la etiqueta que tú le des.
   Lee el archivo que recibe: no ejecuta ccusage. bill lee el mismo archivo y
   cuenta sus filas como filas; el log que se escribe aquí se lee como
-  cualquier otro, y sus registros se cuentan como llamadas.
+  cualquier otro, y bill también cuenta sus registros como filas.
 
 ${bold('OPCIONES DE from-helicone')}
   -o, --out <fichero>         Escribe el log de uso ahí en vez de en stdout.
@@ -2559,9 +2566,9 @@ ${bold('EJEMPLOS')}
     statementHeading: () => 'Tu factura',
     statementTotal: (usd, calls) => `${usd} en ${calls.toLocaleString('es-ES')} llamada(s) con precio`,
     statementTotalRows: (usd, rows) =>
-      `${usd} en ${rows.toLocaleString('es-ES')} fila(s) con precio de un informe de ccusage, cada una el total de un periodo para un modelo y no una llamada`,
+      `${usd} en ${rows.toLocaleString('es-ES')} fila(s) con precio, cada una el total de varias peticiones a un modelo y no una llamada`,
     statementTotalMixed: (usd, records) =>
-      `${usd} en ${records.toLocaleString('es-ES')} registro(s) con precio, llamadas y filas de ccusage juntas`,
+      `${usd} en ${records.toLocaleString('es-ES')} registro(s) con precio, llamadas y filas que suman varias peticiones juntas`,
     statementMixedRows: () =>
       'Algunos de estos registros son filas de un informe de ccusage, cada una el total de un día, una semana, un mes o una sesión para un modelo, así que estas cuentas suman llamadas y filas. ccusage no cuenta peticiones.',
     colProject: () => 'proyecto',
@@ -2571,8 +2578,8 @@ ${bold('EJEMPLOS')}
     colPeriod: (unit) => (unit === 'day' ? 'día' : unit === 'week' ? 'semana' : 'mes'),
     earlierPeriods: (count, unit) =>
       `… y ${count} ${unit === 'day' ? 'día(s)' : unit === 'week' ? 'semana(s)' : 'mes(es)'} anterior(es)`,
-    periodsUndated: (calls, usd, unit) =>
-      `${usd} de ${calls} llamada(s) sin marca de tiempo está en el total y en ${unit === 'day' ? 'ningún día' : unit === 'week' ? 'ninguna semana' : 'ningún mes'}.`,
+    periodsUndated: (calls, usd, unit, counting = 'calls') =>
+      `${usd} de ${calls} ${recordWord(true, counting)}(s) sin marca de tiempo está en el total y en ${unit === 'day' ? 'ningún día' : unit === 'week' ? 'ninguna semana' : 'ningún mes'}.`,
     periodHint: (since, until, unit) =>
       `${unit === 'day' ? 'Un día' : unit === 'week' ? 'Una semana' : 'Un mes'} por separado: --since ${since} --until ${until}.`,
     badBy: (value) => `--by admite day, week o month, no "${value}".`,
@@ -2595,13 +2602,19 @@ ${bold('EJEMPLOS')}
     moreRows: (count) => `… y ${count} más`,
     colMonth: () => 'mes',
     earlierMonths: (count) => `… y ${count} mes(es) anterior(es)`,
-    monthsUndated: (calls, usd) =>
-      `${usd} de ${calls} llamada(s) sin marca de tiempo está en el total y en ningún mes.`,
+    monthsUndated: (calls, usd, counting = 'calls') =>
+      `${usd} de ${calls} ${recordWord(true, counting)}(s) sin marca de tiempo está en el total y en ningún mes.`,
     monthHint: (since, until) => `Un mes por separado: --since ${since} --until ${until}.`,
     statementUnpriced: (models, calls) =>
       `Fuera del total: ${calls} llamada(s) a ${models}, que el catálogo no tiene con precio. Se nombran, nunca se cuentan como $0.`,
     statementUnpricedRecords: (models, records) =>
-      `Fuera del total: ${records} registro(s) de ${models}, que el catálogo no tiene con precio. Se nombran, nunca se cuentan como $0 y nunca se valoran con la cifra de ccusage.`,
+      `Fuera del total: ${records} registro(s) de ${models}, que el catálogo no tiene con precio. Se nombran, nunca se cuentan como $0.`,
+    summedRows: (rows, records) =>
+      `${rows === records ? (rows === 1 ? 'Este registro es una fila que suma' : `Estos ${count(rows)} registros son filas que suman cada una`) : `${count(rows)} de estos ${count(records)} registros ${rows === 1 ? 'es una fila que suma' : 'son filas que suman cada una'}`} varias peticiones, como las escribe un informe de uso, y no ${rows === 1 ? 'una llamada' : 'llamadas'}. El log no dice qué tramo de tiempo cubre una fila, así que cada una se factura entera en el instante de su fecha.`,
+    summedRowsCut: (rows, flags) =>
+      `${flags}: un corte por fecha, y ${plural(rows, 'registro')} de aquí ${rows === 1 ? 'es una fila que suma' : 'son filas que suman cada una'} varias peticiones a lo largo de un tramo de tiempo que el log no da. Una fila cae entera donde cae su fecha, así que el total de un día, una semana o un mes puede acabar entero en otro día o fuera del periodo. Para cortarlo con exactitud, pide a la herramienta que hizo el informe los días, el periodo y la zona que quieres, y factura ese archivo.`,
+    summedRowsField: (rows, flag) =>
+      `${flag}: sus cifras de calls cuentan registros, y ${plural(rows, 'registro')} de aquí ${rows === 1 ? 'es una fila que suma' : 'son filas que suman cada una'} varias peticiones, así que ahí cuentan filas.`,
     ccusageWindowed: () =>
       'Las cifras propias de ccusage cubren el informe entero, no el periodo pedido, así que no se ponen junto a esta factura. trazum from-ccusage sobre el archivo las pone junto a las del catálogo, modelo a modelo.',
     ccusageTimezone: () =>
@@ -2658,7 +2671,7 @@ ${bold('EJEMPLOS')}
     windowMatchesNothing: (from, to) =>
       `Ninguna llamada cae dentro de este periodo. Lo leído cubre ${from} → ${to}. Un periodo sin nada dentro no es una factura de $0: revisa las fechas, o quita --since/--until para facturarlo todo.`,
     windowMatchesNothingRows: (from, to, mixed) =>
-      `${mixed ? 'Ninguna llamada ni ninguna fila del informe de ccusage cae' : 'Ninguna fila del informe de ccusage cae'} dentro de este periodo. Lo leído cubre ${from} → ${to}. Un periodo sin nada dentro no es una factura de $0: revisa las fechas, o quita --since/--until para facturarlo todo.`,
+      `${mixed ? 'Ninguna llamada ni ninguna fila cae' : 'Ninguna fila cae'} dentro de este periodo. Lo leído cubre ${from} → ${to}. Un periodo sin nada dentro no es una factura de $0: revisa las fechas, o quita --since/--until para facturarlo todo.`,
     written: (file) => `Escrito ${file}.`,
     rangeConflict: (flag) =>
       `--git-range fija el periodo por sí mismo, a partir de los commits, e imprime su propio extracto: no se puede combinar con ${flag}.`,
@@ -2759,8 +2772,8 @@ ${bold('EJEMPLOS')}
       'Diste un mapeo de proyectos y ninguna fila nombraba un proyecto, así que el reparto que pediste no se hizo. ccusage nombra proyectos en claude daily --instances y en claude session.',
     notCarried: () =>
       'El informe de ccusage no trae la inferencia solo en EE. UU. ni las búsquedas web, que las sesiones de Claude Code sí registran y Anthropic sí cobra. Valorado desde este informe, eso es un mínimo; trazum bill sobre las sesiones mismas sí lo tiene.',
-    logCountsCalls: () =>
-      'Todos los comandos leen el log escrito aquí como cualquier otro log de uso: sus registros se valoran como filas que suman peticiones, y se cuentan como llamadas, igual que las filas del informe de uso de Anthropic. Tampoco se rechaza sobre él --timezone, --since, --until ni --by, así que pueden mover una fila a otro día o cortarla en el borde de una ventana. trazum bill sobre el archivo de ccusage mismo las cuenta como filas y rechaza lo que movería o cortaría una.',
+    logCountsRows: () =>
+      'El log escrito aquí se lee como cualquier otro log de uso. bill y weekly cuentan sus registros como filas, nunca como llamadas. El log no dice qué tramo de tiempo cubre una fila, así que --timezone, --since, --until o --by sobre él coloca cada fila entera donde está su fecha, y bill lo dice. trazum bill sobre el archivo de ccusage mismo conoce el tramo, y rechaza lo que movería o cortaría una fila.',
     comparisonHeading: () => 'La cifra de ccusage y la del catálogo, para las mismas cuentas:',
     colModel: () => 'modelo, como lo nombra ccusage',
     colCcusage: () => 'ccusage',
@@ -2914,24 +2927,26 @@ ${bold('EJEMPLOS')}
   weekly: {
     heading: (firstDay, lastDay) => `Trazum, la semana del ${firstDay} al ${lastDay}`,
     billHeading: () => 'La factura',
-    billTotal: (usd, calls) => `**${usd}** en ${calls} ${calls === '1' ? 'llamada' : 'llamadas'}, ${calls === '1' ? 'medida' : 'medidas'} de los logs y ${calls === '1' ? 'cobrada' : 'cobradas'} con las tarifas del propio catálogo.`,
+    billTotal: (usd, calls, counting) => `**${usd}** en ${calls} ${recordWord(calls === '1', counting)}, ${counting === 'mixed' ? (calls === '1' ? 'medido' : 'medidos') : calls === '1' ? 'medida' : 'medidas'} de los logs y ${counting === 'mixed' ? (calls === '1' ? 'cobrado' : 'cobrados') : calls === '1' ? 'cobrada' : 'cobradas'} con las tarifas del propio catálogo.`,
     noCalls: (firstDay, lastDay) =>
       `Ninguna llamada de los logs cae entre el ${firstDay} y el ${lastDay}, así que no hay factura que declarar. Eso no es una factura de cero: o no se ejecutó nada, o lo que se ejecutó no quedó en un log de los entregados.`,
     colModel: () => 'Modelo',
-    colCalls: () => 'Llamadas',
+    colCalls: (counting) => capital(recordWord(false, counting)),
     colUsd: () => 'USD',
     moreModels: (count) => `${count} modelos más, más pequeños que estos.`,
-    unpriced: (models, calls) =>
-      `Llamadas con modelos que el catálogo no sabe cobrar: ${calls} (${models}). No están en la factura de arriba, que por tanto es un mínimo.`,
+    unpriced: (models, calls, counting) =>
+      `${capital(recordWord(false, counting))} con modelos que el catálogo no sabe cobrar: ${calls} (${models}). No están en la factura de arriba, que por tanto es un mínimo.`,
     undated: (count) =>
       `Llamadas sin marca de tiempo: ${count}. No se pueden situar en ninguna semana y quedan fuera, no adivinadas dentro de esta.`,
+    summedRows: () =>
+      'Algunos de estos registros son filas que suman cada una varias peticiones, como las escribe un informe de uso, y no llamadas. El log no dice qué tramo de tiempo cubre una fila, así que cada una se factura entera en la semana de su fecha, aunque cruzara el borde de una.',
     movedHeading: (firstDay, lastDay) => `Frente a la semana anterior (${firstDay} a ${lastDay})`,
     noWeekBefore: () =>
       'Ninguna llamada de los logs cae en la semana anterior, así que no hay con qué comparar. No se imprime un porcentaje de nada.',
     ccusageRows: () =>
       'weekly factura los siete días anteriores a --until y cuenta llamadas, y una fila de un informe de ccusage es el total de un día, una semana, un mes o una sesión enteros, no una llamada: la semana cortaría filas por sus bordes y las contaría como llamadas. Así que weekly no lee un informe de ccusage. trazum bill sobre el archivo lo factura.',
-    moved: (delta, pct, now, before, calls) =>
-      `La factura se movió ${delta}${pct === null ? '' : ` (${pct})`} frente a la anterior: ${now} ahora, ${before} entonces en ${calls} ${calls === '1' ? 'llamada' : 'llamadas'}. Las dos son medidas.`,
+    moved: (delta, pct, now, before, calls, counting) =>
+      `La factura se movió ${delta}${pct === null ? '' : ` (${pct})`} frente a la anterior: ${now} ahora, ${before} entonces en ${calls} ${recordWord(calls === '1', counting)}. Las dos son medidas.`,
     unchanged: (now, before) => `La semana costó lo mismo que la anterior: ${now} ahora, ${before} entonces. Las dos son medidas.`,
     moversHeading: () => 'Lo que más se movió, por modelo:',
     mover: (model, before, now, delta) => `${model}: ${before} entonces, ${now} ahora (${delta})`,
@@ -2940,7 +2955,7 @@ ${bold('EJEMPLOS')}
       'Nada de las llamadas de esta semana da un cambio que proponer: ningún modelo más barato que encaje, ninguna llamada que pueda ir por lotes, ninguna pérdida de caché confirmada ni reintento por truncado.',
     projected: (usd) => `${usd} de ahorro proyectado sobre las llamadas de esta semana. Proyectado, no medido: aún no ha ocurrido.`,
     stake: (usd) => `${usd} ya gastados en este problema esta semana. Medido, no proyectado.`,
-    measuredBefore: (usd, calls) => `Medido antes del cambio: esta carga de trabajo en este modelo costó ${usd} en ${calls} ${calls === '1' ? 'llamada' : 'llamadas'} esta semana.`,
+    measuredBefore: (usd, calls, counting) => `Medido antes del cambio: esta carga de trabajo en este modelo costó ${usd} en ${calls} ${recordWord(calls === '1', counting)} esta semana.`,
     moreChanges: (count) => `${count} cambios más están en el plan y son más pequeños que estos.`,
     verifyHow: () =>
       'Cómo se comprobará cada uno: `trazum plan <log> --out plan.json` antes de cambiar nada, y después `trazum verify plan.json --against <el log más nuevo>`. Dice por cada acción si el cambio llegó, no llegó o no se puede saber, y qué hizo la factura. Hasta entonces un ahorro proyectado es una proyección.',
@@ -2951,8 +2966,8 @@ ${bold('EJEMPLOS')}
     wrote: (path) => `Resumen semanal escrito en ${path}.`,
     notifyUnavailable: (command) => `--notify pidió una notificación de escritorio y esta máquina no tiene ${command}, así que no se envió ninguna. El resumen se escribió igualmente.`,
     notifyFailed: (command, why) => `--notify: ${command} la rechazó (${why}), así que no se mostró ninguna notificación. El resumen se escribió igualmente.`,
-    headline: (usd, calls, delta, pct) =>
-      `Trazum, esta semana: ${usd} en ${calls} ${calls === '1' ? 'llamada' : 'llamadas'}${delta === null ? '' : `, ${delta}${pct === null ? '' : ` (${pct})`} frente a la semana anterior`}.`,
+    headline: (usd, calls, delta, pct, counting) =>
+      `Trazum, esta semana: ${usd} en ${calls} ${recordWord(calls === '1', counting)}${delta === null ? '' : `, ${delta}${pct === null ? '' : ` (${pct})`} frente a la semana anterior`}.`,
   },
   proactive: {
     heading: () => 'Trazum, hablando primero',
@@ -3623,7 +3638,7 @@ ${bold('EJEMPLOS')}
     noTarget: () =>
       'Apúntalo a un log de uso: trazum profile usage.jsonl: un objeto JSON por línea, cada uno con un "model" y el objeto "usage" que devolvió la API. Añade "label" (qué carga), "session" (qué conversación) y "ts" (cuándo) ya que estás: sin ellos todas las llamadas parecen iguales, y los hallazgos más grandes de este comando (el crecimiento de conversación, y si el TTL de la caché encaja con el ritmo de tus turnos) no se pueden hacer siquiera. Registrarlo son cuatro líneas en tu propio código, nunca contiene el texto del prompt, y la clave de sesión se agrupa y nunca se imprime.',
     heading: () => 'Adónde fue el dinero',
-    calls: (n) => plural(n, 'llamada'),
+    calls: (n, counting = 'calls') => plural(n, ...RECORD_WORDS[counting]),
     spent: (calls, total) => `${calls} · ${total}`,
     part: (name, usd, pct, tokens) => `${name.padEnd(15)}${usd.padStart(11)}  ${pct.padStart(5)}   ${tokens} tokens`,
     partInput: () => 'Entrada',
@@ -3657,8 +3672,8 @@ ${bold('EJEMPLOS')}
     biggestPart: (name, pct) => `${name} es el ${pct} de esta factura.`,
     outputDominates: (pct) =>
       `La salida es el ${pct} de esta factura, así que acortar prompts tiene un techo bajo aquí. Lo que mueve la aguja es pedir respuestas más cortas y limitar max_tokens.`,
-    unpriced: (models, calls) =>
-      `${count(calls)} ${calls === 1 ? 'llamada no está' : 'llamadas no están'} en estos totales: el catálogo de precios no conoce ${models}. Añádelos con un overlay de precios (--pricing) para incluirlos.`,
+    unpriced: (models, calls, counting = 'calls') =>
+      `${count(calls)} ${recordWord(calls === 1, counting)} no ${calls === 1 ? 'está' : 'están'} en estos totales: el catálogo de precios no conoce ${models}. Añádelos con un overlay de precios (--pricing) para incluirlos.`,
     skipped: (lineCount, lines) =>
       `No se ${lineCount === 1 ? 'pudo leer' : 'pudieron leer'} ${count(lineCount)} ${lineCount === 1 ? 'línea y quedó fuera' : 'líneas y quedaron fuera'} (${lineCount === 1 ? 'línea' : 'líneas'} ${lines}).`,
     empty: () => 'No hay registros de uso en ese archivo.',

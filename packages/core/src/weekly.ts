@@ -23,7 +23,8 @@
 
 import { formatUsd } from './savings.js';
 import type { PlanActionKind, PlanAssumption, PlanDocument } from './plan.js';
-import type { UsageProfileReport } from './usage.js';
+import { recordCounting } from './usage.js';
+import type { RecordCounting, UsageProfileReport } from './usage.js';
 
 const DAY_MS = 86_400_000;
 export const WEEK_MS = 7 * DAY_MS;
@@ -108,6 +109,11 @@ export interface WeeklySummary {
   moreModels: number;
   unpricedModels: string[];
   unpricedCalls: number;
+  /**
+   * What this week's counts and the week before's count: calls, rows that
+   * each sum several requests, or both added together.
+   */
+  counting: RecordCounting;
   /** Calls with no clock that a windowed report cannot place in any week. */
   undatedExcluded: number;
   /**
@@ -192,6 +198,7 @@ export function buildWeeklySummary(
     moreModels: Math.max(0, models.length - WEEKLY_MODELS),
     unpricedModels: [...current.unpricedModels],
     unpricedCalls: current.unpriced.calls,
+    counting: recordCounting(current, previous),
     undatedExcluded: current.timeWindow?.undatedExcluded ?? 0,
     comparison,
     changes,

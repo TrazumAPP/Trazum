@@ -308,12 +308,19 @@ start to the last row's end.
 
 The usage log `from-ccusage` writes is read by every command as any other
 log. Its records say `"requests": null`, so they are priced as rows that sum
-requests, and they are counted as calls, the way the rows of Anthropic's usage
-report are. Nothing refuses `--timezone`, `--since`, `--until` or `--by` on
-that log either, so they can move a row to another day or cut it at a
-window's edge. `bill` on the ccusage file itself counts them as rows and
-refuses what would move or cut one: bill the file rather than the log. Counting
-such a record as a row everywhere is #961.
+requests, and `bill`, the files it writes and `weekly` count them as rows.
+
+That holds for any record whose `requests` is not 1: the rows of Anthropic's
+and OpenAI's usage reports and of OpenRouter's activity are counted the same
+way, and a log that holds single calls as well is counted in records. A log
+does not say what stretch of time a row covers, so `--timezone`, `--since`,
+`--until` and `--by` are not refused on it: each row is placed whole where its
+date is, and `bill` says so whenever one of them is given. Bill the ccusage
+file itself to have a cut inside a row refused.
+
+The fields named `calls` keep their name in `--csv-out`, `--otlp-out`,
+`--prom-out` and the receipt, and count records. `bill` says on stderr when a
+file it wrote counts rows there.
 
 What the report never carried is not in the bill: US-only inference
 (`inference_geo`) and web searches (`server_tool_use`), both in Claude Code's

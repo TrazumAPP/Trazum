@@ -35,7 +35,9 @@ const report = async (extra = []) => {
       stop_reason: 'end_turn',
       usage: { input_tokens: usd * 200_000, output_tokens: 100 },
     });
-  await writeFile(log, `${record(1)}\n`);
+  // One call and one row that sums requests, so `summedRecords`, absent on a log of single calls, is emitted.
+  const row = JSON.stringify({ ...JSON.parse(record(1)), requests: null });
+  await writeFile(log, `${record(1)}\n${row}\n`);
   await writeFile(previous, `${record(2)}\n`);
   const result = spawnSync(
     process.execPath,

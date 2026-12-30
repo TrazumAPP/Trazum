@@ -1,4 +1,4 @@
-import type { CannotTellReason, EvalVerdict, Locale, NotJudgeable, PlanActionKind, PlanAssumption, RuleLevel, VerifyOutcome, WatchGate } from '@trazum/core';
+import type { CannotTellReason, EvalVerdict, Locale, NotJudgeable, PlanActionKind, PlanAssumption, RecordCounting, RuleLevel, VerifyOutcome, WatchGate } from '@trazum/core';
 
 /**
  * The CLI's own message catalogue.
@@ -895,7 +895,7 @@ export interface CliMessages {
     /** `--by day|week`: the first column, the rows past the screen, the undated remainder, the hint. */
     colPeriod(unit: 'day' | 'week' | 'month'): string;
     earlierPeriods(count: number, unit: 'day' | 'week' | 'month'): string;
-    periodsUndated(calls: number, usd: string, unit: 'day' | 'week' | 'month'): string;
+    periodsUndated(calls: number, usd: string, unit: 'day' | 'week' | 'month', counting?: RecordCounting): string;
     periodHint(since: string, until: string, unit: 'day' | 'week' | 'month'): string;
     badBy(value: string): string;
     /** `--agent` named an agent `bill` does not know: refused by name, with the ones it does. */
@@ -923,7 +923,7 @@ export interface CliMessages {
     colMonth(): string;
     earlierMonths(count: number): string;
     /** Priced calls with no timestamp: in the total, in no month. */
-    monthsUndated(calls: number, usd: string): string;
+    monthsUndated(calls: number, usd: string, counting?: RecordCounting): string;
     /** How to bill the newest month on its own. */
     monthHint(since: string, until: string): string;
     statementUnpriced(models: string, calls: number): string;
@@ -931,6 +931,12 @@ export interface CliMessages {
     statementUnpricedRecords(models: string, records: number): string;
     /** A bill with --since or --until over a ccusage report: the comparison is the whole file's. */
     ccusageWindowed(): string;
+    /** Records of a log that each sum several requests: what they are, and that each is counted whole on its date (#961). */
+    summedRows(rows: number, records: number): string;
+    /** The flags given would place or cut such a row by its date alone: said, since the log does not give its span. */
+    summedRowsCut(rows: number, flags: string): string;
+    /** A machine format whose field is named `calls`, written from such rows. */
+    summedRowsField(rows: number, flag: string): string;
     /** `--timezone` over a ccusage report: refused, because a row is a whole period ccusage already cut. */
     ccusageTimezone(): string;
     /** A side file that counts calls and splits by day, asked for over a ccusage report: refused. */
@@ -1054,8 +1060,8 @@ export interface CliMessages {
     projectNotGrouped(): string;
     /** What ccusage's report never carried, which makes the bill a floor on it. */
     notCarried(): string;
-    /** The log written is read as any other: its records are counted as calls downstream. */
-    logCountsCalls(): string;
+    /** The log written is read as any other: its records are rows downstream, whose span it does not give. */
+    logCountsRows(): string;
     comparisonHeading(): string;
     colModel(): string;
     colCcusage(): string;
@@ -1562,7 +1568,7 @@ export interface CliMessages {
      */
     spent(calls: string, total: string): string;
     /** A count of calls with its noun, agreeing. */
-    calls(count: number): string;
+    calls(count: number, counting?: RecordCounting): string;
     /** One row of the split, with its share of the bill. */
     part(name: string, usd: string, pct: string, tokens: string): string;
     partInput(): string;
@@ -1620,7 +1626,7 @@ export interface CliMessages {
     /** The finding the whole command exists to produce. */
     biggestPart(name: string, pct: string): string;
     outputDominates(pct: string): string;
-    unpriced(models: string, calls: number): string;
+    unpriced(models: string, calls: number, counting?: RecordCounting): string;
     skipped(count: number, lines: string): string;
     empty(): string;
     nothingPriced(): string;
@@ -2584,21 +2590,23 @@ export interface CliMessages {
   weekly: {
     heading(firstDay: string, lastDay: string): string;
     billHeading(): string;
-    billTotal(usd: string, calls: string): string;
+    billTotal(usd: string, calls: string, counting: RecordCounting): string;
     /** The week holds no call: said as that, never as a bill of nothing. */
     noCalls(firstDay: string, lastDay: string): string;
     colModel(): string;
-    colCalls(): string;
+    colCalls(counting: RecordCounting): string;
     colUsd(): string;
     moreModels(count: string): string;
-    unpriced(models: string, calls: string): string;
+    unpriced(models: string, calls: string, counting: RecordCounting): string;
     undated(count: string): string;
+    /** Some of the records sum several requests, and the week's edges place each by its date alone (#961). */
+    summedRows(): string;
     movedHeading(firstDay: string, lastDay: string): string;
     /** The week before holds no call, so there is nothing to compare with. */
     noWeekBefore(): string;
     /** A ccusage report among what was read: refused, since the week counts calls and cuts at --until. */
     ccusageRows(): string;
-    moved(delta: string, pct: string | null, now: string, before: string, calls: string): string;
+    moved(delta: string, pct: string | null, now: string, before: string, calls: string, counting: RecordCounting): string;
     unchanged(now: string, before: string): string;
     moversHeading(): string;
     mover(model: string, before: string, now: string, delta: string): string;
@@ -2606,7 +2614,7 @@ export interface CliMessages {
     noChanges(): string;
     projected(usd: string): string;
     stake(usd: string): string;
-    measuredBefore(usd: string, calls: string): string;
+    measuredBefore(usd: string, calls: string, counting: RecordCounting): string;
     moreChanges(count: string): string;
     verifyHow(): string;
     footer(): string;
@@ -2616,7 +2624,7 @@ export interface CliMessages {
     /** The one sentence a desktop notification carries: the bill, and the movement when there is one to state. */
     notifyUnavailable(command: string): string;
     notifyFailed(command: string, why: string): string;
-    headline(usd: string, calls: string, delta: string | null, pct: string | null): string;
+    headline(usd: string, calls: string, delta: string | null, pct: string | null, counting: RecordCounting): string;
   };
   /** `trazum proactive`: what speaks first, turned on and off from one command. */
   proactive: {

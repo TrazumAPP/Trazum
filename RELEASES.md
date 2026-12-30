@@ -153,14 +153,15 @@ installs is a day old**:
    the digest of the tarball it fetched, from `sha256sum`, added to `SERVED` in
    `test/homebrew-formula.test.mjs`, and a pull request with both;
 2. copy `packaging/homebrew/trazum.rb` to `Formula/trazum.rb` of
-   `Davmunrey/homebrew-trazum` and push;
+   `TrazumAPP/homebrew-trazum` and push;
 
    The script refuses before the day is up and names the moment it may run:
    Homebrew installs with `npm --min-release-age=1`, and a formula that names a
    version npm published hours ago fails on every Mac with `ETARGET` until the
    day has passed, as 3.0.1 did on 2026-11-19.
-3. on a Mac and on Linux, `brew install Davmunrey/trazum/trazum` and
-   `trazum --version`.
+3. read the tap's `Install` run for that push: it installs the formula on a Mac
+   and on Linux, checks the version against the formula and bills one call.
+   It runs every Monday as well, since Homebrew and Node move without a push.
 
 The formula in this repository can be behind the manifests, because a release
 pull request bumps them before npm has a tarball to hash, and never ahead.

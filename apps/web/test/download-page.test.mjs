@@ -176,14 +176,14 @@ describe('the command line', () => {
     assert.deepEqual(download.CLI_COMMANDS.map((entry) => entry.command), [
       `npx ${cliPackage}@${version} bill`,
       `npm install -g ${cliPackage}@${version}`,
-      'brew install Davmunrey/trazum/trazum',
+      'brew install TrazumAPP/trazum/trazum',
     ]);
   });
 
   it('asks Homebrew for the formula this repository keeps, from the tap its documents name', () => {
     const formula = read('packaging/homebrew/trazum.rb');
     assert.match(formula, /^class Trazum < Formula$/m);
-    for (const locale of locales.MARKETING_LOCALES) assert.ok(copyModule.DOWNLOAD_COPY[locale].cliBrewNote.includes('Davmunrey/homebrew-trazum'), locale);
+    for (const locale of locales.MARKETING_LOCALES) assert.ok(copyModule.DOWNLOAD_COPY[locale].cliBrewNote.includes('TrazumAPP/homebrew-trazum'), locale);
   });
 
   it('draws all three, in every language', () => {

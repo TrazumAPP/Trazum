@@ -922,7 +922,7 @@ export const FLOWS = [
       const commands = await page.locator('[data-cli] [data-command] code').evaluateAll((codes) => codes.map((code) => code.textContent.replace(/^\$\s*/, '').trim()));
       is(
         JSON.stringify(commands),
-        JSON.stringify([`npx @trazum/cli@${version} bill`, `npm install -g @trazum/cli@${version}`, 'brew install Davmunrey/trazum/trazum']),
+        JSON.stringify([`npx @trazum/cli@${version} bill`, `npm install -g @trazum/cli@${version}`, 'brew install TrazumAPP/trazum/trazum']),
         'the command line section',
       );
 

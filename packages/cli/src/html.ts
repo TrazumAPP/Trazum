@@ -1,5 +1,6 @@
 import { UNLABELLED, formatUsd, sharesOf, spendByMonth } from '@trazum/core';
 import type { PositionDocument, RollupDocument, UsageBreakdown } from '@trazum/core';
+import { summedRowsCaveat, wordedFor } from './counting.js';
 import type { CliMessages } from './i18n/index.js';
 import { tierCeilingCaveat } from './markdown.js';
 import type { ProfileMarkdownInput } from './markdown.js';
@@ -96,7 +97,8 @@ function breakdownTable(rows: Row[], totalUsd: number, t: ProfileMarkdownInput['
 
 /** The profile as one self-contained page. Same input as the Markdown door. */
 export function renderProfileHtml(input: ProfileMarkdownInput): string {
-  const { report, levers, cache, t, gates, window, stalePricing, apiEquivalent } = input;
+  const { report, levers, cache, gates, window, stalePricing, apiEquivalent } = input;
+  const t = wordedFor(report, input.t);
   const n = (value: number): string => value.toLocaleString(t.numberLocale);
   const pct = (share: number): string => `${(share * 100).toFixed(1)}%`;
   const showLabel = (label: string): string => (label === UNLABELLED ? t.profile.unlabelled() : label);
@@ -126,6 +128,8 @@ export function renderProfileHtml(input: ProfileMarkdownInput): string {
    * part of what it says, and it renders before the part a skimmer stops at.
    */
   const caveats: string[] = [];
+  const summed = summedRowsCaveat(report, t);
+  if (summed !== null) caveats.push(esc(summed));
   if (report.unpricedModels.length > 0) {
     caveats.push(esc(t.profile.unpriced(report.unpricedModels.join(', '), report.unpriced.calls)));
   }

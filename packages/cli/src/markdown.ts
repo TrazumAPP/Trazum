@@ -1,3 +1,4 @@
+import { summedRowsCaveat, wordedFor } from './counting.js';
 import type { CliMessages } from './i18n/index.js';
 import type { Revision } from './git.js';
 import type { BaseCostPrice, BaseCostReport, BaseCostRow, PricedSide } from './base-cost.js';
@@ -941,7 +942,8 @@ export interface ProfileMarkdownInput {
  * reading CI instead of machines.
  */
 export function renderProfileMarkdown(input: ProfileMarkdownInput): string {
-  const { report, levers, cache, t, window, stalePricing, apiEquivalent, against, whatIf, pressure = [], gates, summary = false } = input;
+  const { report, levers, cache, window, stalePricing, apiEquivalent, against, whatIf, pressure = [], gates, summary = false } = input;
+  const t = wordedFor(report, input.t);
   const n = (value: number): string => value.toLocaleString(t.numberLocale);
   const pct = (share: number): string => `${(share * 100).toFixed(1)}%`;
   const shares = sharesOf(report.total);
@@ -1479,6 +1481,11 @@ export function renderProfileMarkdown(input: ProfileMarkdownInput): string {
   // dollar above, and it does not name its own size the way a skipped line does.
   if (stalePricing !== undefined) {
     lines.push(`> ⚠️ ${mdText(t.profile.pricesStale(stalePricing.date, stalePricing.days))}`);
+    lines.push('');
+  }
+  const summed = summedRowsCaveat(report, t);
+  if (summed !== null) {
+    lines.push(`> ⚠️ ${mdText(summed)}`);
     lines.push('');
   }
   if (apiEquivalent === true) {

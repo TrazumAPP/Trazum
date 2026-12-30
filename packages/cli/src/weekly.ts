@@ -15,7 +15,7 @@
  */
 
 import { UNLABELLED, formatSignedUsd, formatUsd, strayFigures, weeklyMarker } from '@trazum/core';
-import type { BillFigures, WeeklyChange, WeeklySummary } from '@trazum/core';
+import type { BillFigures, RecordCounting, WeeklyChange, WeeklySummary } from '@trazum/core';
 import type { CliMessages } from './i18n/types.js';
 
 /** A name from a log, made safe to sit in a code span on one line. */
@@ -23,7 +23,7 @@ const code = (name: string): string => `\`${name.replace(/[`<>\r\n]+/g, ' ').tri
 
 const sign = (value: number): string => (value > 0 ? '+' : value < 0 ? '-' : '');
 
-function changeLines(change: WeeklyChange, t: CliMessages, unlabelled: string): string[] {
+function changeLines(change: WeeklyChange, t: CliMessages, unlabelled: string, counting: RecordCounting): string[] {
   const label = code(change.label === UNLABELLED ? unlabelled : change.label);
   const action = t.plan.action(change.kind, label, code(change.model));
   const title = change.routeTo === null ? action : `${action} ${t.plan.routeTo(code(change.routeTo), change.kind === 'route+batch')}`;
@@ -34,7 +34,7 @@ function changeLines(change: WeeklyChange, t: CliMessages, unlabelled: string): 
       : t.weekly.stake(formatUsd(change.measuredStakeUsd ?? 0));
   lines.push(`${change.rank}. **${title}.** ${money}`);
   if (change.sliceUsd !== null && change.sliceCalls !== null) {
-    lines.push(`   - ${t.weekly.measuredBefore(formatUsd(change.sliceUsd), change.sliceCalls.toLocaleString(t.numberLocale))}`);
+    lines.push(`   - ${t.weekly.measuredBefore(formatUsd(change.sliceUsd), change.sliceCalls.toLocaleString(t.numberLocale), counting)}`);
   }
   for (const assumption of change.assumes) lines.push(`   - ${t.plan.assume(assumption)}`);
   return lines;
@@ -49,6 +49,7 @@ export function weeklyHeadline(summary: WeeklySummary, t: CliMessages): string {
     summary.calls.toLocaleString(t.numberLocale),
     cmp === null ? null : formatSignedUsd(cmp.deltaUsd),
     pct,
+    summary.counting,
   );
 }
 
@@ -63,16 +64,17 @@ export function renderWeekly(summary: WeeklySummary, t: CliMessages): string {
   if (summary.calls === 0 && summary.unpricedCalls === 0) {
     out.push(t.weekly.noCalls(current.firstDay, current.lastDay));
   } else {
-    out.push(t.weekly.billTotal(formatUsd(summary.totalUsd), n(summary.calls)));
+    out.push(t.weekly.billTotal(formatUsd(summary.totalUsd), n(summary.calls), summary.counting));
     if (summary.models.length > 0) {
-      out.push('', `| ${t.weekly.colModel()} | ${t.weekly.colCalls()} | ${t.weekly.colUsd()} |`, '| --- | ---: | ---: |');
+      out.push('', `| ${t.weekly.colModel()} | ${t.weekly.colCalls(summary.counting)} | ${t.weekly.colUsd()} |`, '| --- | ---: | ---: |');
       for (const row of summary.models) out.push(`| ${code(row.model)} | ${n(row.calls)} | ${formatUsd(row.usd)} |`);
       if (summary.moreModels > 0) out.push('', t.weekly.moreModels(n(summary.moreModels)));
     }
   }
   if (summary.unpricedCalls > 0) {
-    out.push('', t.weekly.unpriced(summary.unpricedModels.map(code).join(', '), n(summary.unpricedCalls)));
+    out.push('', t.weekly.unpriced(summary.unpricedModels.map(code).join(', '), n(summary.unpricedCalls), summary.counting));
   }
+  if (summary.counting !== 'calls') out.push('', t.weekly.summedRows());
   if (summary.undatedExcluded > 0) out.push('', t.weekly.undated(n(summary.undatedExcluded)));
 
   out.push('', `### ${t.weekly.movedHeading(previous.firstDay, previous.lastDay)}`, '');
@@ -85,7 +87,7 @@ export function renderWeekly(summary: WeeklySummary, t: CliMessages): string {
     } else {
       const pct = cmp.deltaPct === null ? null : `${sign(cmp.deltaPct)}${Math.abs(cmp.deltaPct).toFixed(1)}%`;
       out.push(
-        t.weekly.moved(formatSignedUsd(cmp.deltaUsd), pct, formatUsd(summary.totalUsd), formatUsd(cmp.previousUsd), n(cmp.previousCalls)),
+        t.weekly.moved(formatSignedUsd(cmp.deltaUsd), pct, formatUsd(summary.totalUsd), formatUsd(cmp.previousUsd), n(cmp.previousCalls), summary.counting),
       );
     }
     if (cmp.movers.length > 0) {
@@ -102,7 +104,7 @@ export function renderWeekly(summary: WeeklySummary, t: CliMessages): string {
   } else {
     summary.changes.forEach((change, index) => {
       if (index > 0) out.push('');
-      out.push(...changeLines(change, t, t.profile.unlabelled()));
+      out.push(...changeLines(change, t, t.profile.unlabelled(), summary.counting));
     });
     const more = summary.changesAvailable - summary.changes.length;
     if (more > 0) out.push('', t.weekly.moreChanges(n(more)));

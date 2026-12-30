@@ -67,6 +67,7 @@ this section without changing a promise, which must not fail.
 | `unpricedModels` | Model ids the price catalogue does not know, named rather than silently costed at zero. |
 | `unpriced` | What those calls used, kept entirely out of `total`. |
 | `skippedLines` | 1-based positions of lines that could not be read. |
+| `summedRecords` | How many of the records profiled, priced or not, sum several requests (`requests` on the record is above one, or `null`) instead of being one call. Every `calls` figure here counts records, so these are rows. Absent when there is none, which is every per-call log. |
 | `conversations` | What re-sending history costs per slice — a ceiling, never a saving. A conversation is a session's thread: a subagent that shares its session's id (`thread` on the record) is a conversation of its own here, and in `repeatedTurns`, `truncationRetries`, `cacheTtlFit` and `singleTurnCacheWrites`. `sessionCosts` and `sessionSpend` count the whole session, subagents included. |
 | `hasSessions` | Whether any record carried a session at all. Distinguishes "no growth" from "not measured". |
 | `outputShapes` | Where output spend concentrates, with the `max_tokens` ceilings the measured answers fit within. |

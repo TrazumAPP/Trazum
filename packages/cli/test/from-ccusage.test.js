@@ -41,10 +41,10 @@ describe('from-ccusage writes the counts and sets the two figures side by side',
     const records = readFileSync(out, 'utf8').trim().split('\n').map((line) => JSON.parse(line));
     assert.equal(records.length, 8);
     assert.ok(records.every((record) => record.requests === null), 'a row was written as one call');
-    /* The log is read as any other: it says what that does to its rows, and where to bill them as rows instead. */
+    /* The log is read as any other: it says how its rows are counted, what a cut does to them, and where a cut is refused. */
     const note = flat(result.stderr);
-    assert.ok(note.includes('counted as calls'), result.stderr);
-    assert.ok(/--timezone, --since, --until or --by/.test(note) && note.includes('cut it at a window'), 'the note does not say a zone or a window can move or cut a row of the log');
+    assert.ok(note.includes('count its records as rows, never as calls'), result.stderr);
+    assert.ok(/--timezone, --since, --until or --by on it places each row whole where its date is/.test(note), 'the note does not say what a zone or a window does to a row of the log');
     assert.ok(note.includes('trazum bill on the ccusage file itself'), result.stderr);
   });
 
@@ -205,7 +205,7 @@ describe('bill never cuts a row, and never writes one where it would be a call',
   });
 
   it('says rows, not calls, when a window holds none', () => {
-    const result = refused([join(FIXTURES, 'claude-session.json'), '--since', '2026-11-04'], /No row of the ccusage report falls inside this period\. What was read covers 2026-10-31 → 2026-11-03\./);
+    const result = refused([join(FIXTURES, 'claude-session.json'), '--since', '2026-11-04'], /No row falls inside this period\. What was read covers 2026-10-31 → 2026-11-03\./);
     assert.doesNotMatch(result.stderr, /No call/);
   });
 
@@ -256,9 +256,93 @@ describe('bill never cuts a row, and never writes one where it would be a call',
     assert.match(flat(result.stderr), /So weekly does not read a ccusage report\. trazum bill on the file bills it\./);
   });
 
-  it('says that the log it writes is counted as calls by what reads it', () => {
-    const result = run(['from-ccusage', DAILY]);
-    assert.match(flat(result.stderr), /The log written here is read by every command as any other usage log: .* counted as calls/);
+});
+
+describe('a record that sums requests is a row in the log too (#961)', () => {
+  const call = (ts) => JSON.stringify({ ts, model: 'claude-opus-5-5', usage: { input_tokens: 100_000, output_tokens: 1_000 } });
+  const CALLS = [call('2026-10-31T10:00:00Z'), call('2026-11-02T10:00:00Z')].join('\n');
+  /** The log `from-ccusage` writes from the daily fixture, with more lines after it when asked. */
+  const log = (extra = '') => {
+    const file = join(scratch(), 'u.jsonl');
+    const written = run(['from-ccusage', DAILY]);
+    assert.equal(written.status, 0, written.stderr);
+    writeFileSync(file, `${written.stdout.trim()}\n${extra}`);
+    return file;
+  };
+  const callsOnly = () => {
+    const file = join(scratch(), 'calls.jsonl');
+    writeFileSync(file, CALLS);
+    return file;
+  };
+  const ok = (args) => {
+    const result = run(args);
+    assert.equal(result.status, 0, result.stderr);
+    return result;
+  };
+
+  it('bill counts rows, in the headline and in every table', () => {
+    const { stdout } = ok(['bill', log(), '--table']);
+    assert.match(flat(stdout), /\$1\.28 across 7 priced row\(s\)/);
+    assert.match(stdout, /model\s+rows\s+USD/);
+    assert.match(stdout, /month\s+rows\s+USD/);
+    assert.match(flat(stdout), /These 8 records are rows that each sum several requests/);
+    assert.doesNotMatch(stdout, /call\(s\)|\bcalls\s+USD/);
+  });
+
+  it('says what a zone, a split or a window does to a row, on the statement and beside the receipt', () => {
+    const file = log();
+    for (const flags of [['--timezone', 'America/Los_Angeles', '--by', 'day'], ['--by', 'day'], ['--since', '2026-11-01'], ['--until', '2026-11-02']]) {
+      const names = flags.filter((flag) => flag.startsWith('--')).join(', ');
+      const said = new RegExp(`${names}: a cut by date, and \\d records here are rows that each sum several requests`);
+      assert.match(flat(ok(['bill', file, '--table', ...flags]).stdout), said, `the statement is silent on ${names}`);
+      assert.match(flat(ok(['bill', file, '--receipt', ...flags]).stderr), said, `the receipt is silent on ${names}`);
+    }
+  });
+
+  it('counts records where calls and rows are in one log, and says how many are rows', () => {
+    const { stdout } = ok(['bill', log(CALLS), '--table']);
+    assert.match(flat(stdout), /across 9 priced record\(s\)/);
+    assert.match(stdout, /model\s+records\s+USD/);
+    assert.match(flat(stdout), /8 of these 10 records are rows that each sum several requests/);
+  });
+
+  it('writes rows into the Markdown and HTML bills, with what a row is', () => {
+    const dir = scratch();
+    ok(['bill', log(), '--receipt', '--markdown-out', join(dir, 'b.md'), '--html-out', join(dir, 'b.html'), '--pdf-out', join(dir, 'b.pdf')]);
+    const markdown = readFileSync(join(dir, 'b.md'), 'utf8');
+    assert.match(markdown, /\*\*7 rows · \$1\.28\*\*/);
+    assert.match(markdown, /\| month \| rows \| USD/);
+    const html = readFileSync(join(dir, 'b.html'), 'utf8');
+    assert.match(html, /class="headline">7 rows · \$1\.28/);
+    assert.match(html, /<th class="n">rows<\/th>/);
+    for (const text of [markdown, html]) assert.match(text, /These 8 records are rows that each sum several requests/);
+    assert.ok(existsSync(join(dir, 'b.pdf')));
+  });
+
+  it('names each machine format whose calls field counts rows', () => {
+    const dir = scratch();
+    for (const flag of ['--csv-out', '--otlp-out', '--prom-out']) {
+      const { stderr } = ok(['bill', log(), '--receipt', flag, join(dir, flag)]);
+      assert.match(flat(stderr), new RegExp(`${flag}: its calls figures count records, and 8 records here are rows`));
+    }
+  });
+
+  it('weekly counts rows, and says a row is billed whole in the week of its date', () => {
+    const { stdout } = ok(['weekly', log(), '--until', '2026-11-05']);
+    assert.match(stdout, /\*\*\$1\.28\*\* over 7 rows/);
+    assert.match(stdout, /\| Model \| Rows \| USD \|/);
+    assert.match(stdout, /billed whole in the week its date is in/);
+  });
+
+  it('says nothing of rows for a log of single calls', () => {
+    const file = callsOnly();
+    const dir = scratch();
+    const outputs = [
+      ok(['bill', file, '--table', '--by', 'day', '--timezone', 'America/Los_Angeles']),
+      ok(['bill', file, '--receipt', '--since', '2026-10-30', '--csv-out', join(dir, 'b.csv'), '--markdown-out', join(dir, 'b.md')]),
+      ok(['weekly', file, '--until', '2026-11-05']),
+    ].map(({ stdout, stderr }) => stdout + stderr);
+    for (const text of [...outputs, readFileSync(join(dir, 'b.md'), 'utf8')]) assert.doesNotMatch(text, /sums? several requests|\d rows?\b|\brows\s+USD|records count/i);
   });
 });
 
